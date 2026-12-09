@@ -2,39 +2,69 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-## Стек
+## Project language: English
 
-Java 25 (Gradle toolchain), Spring Boot 4.2.0, Spring AI 2.1.0 (`spring-ai-starter-model-openai`), Gradle (wrapper), Lombok (`@Value`, `@Builder`, `@RequiredArgsConstructor`, конструкторные инъекции). Отступ — 2 пробела.
+The project is kept in English: all code, comments, documentation, commit messages and instruction files are written in English. The only
+exception is `README.ru.md`, which is deliberately Russian (see "README: two versions are mandatory" below).
 
-## Команды
+## Stack
 
-- Сборка: `./gradlew build`
-- Тесты: `./gradlew test`; один тест: `./gradlew test --tests "by.spring.ai.service.SpringAiServiceTest"`
-- Локальный запуск: `cp secret.env.tmp secret.env`, заполнить переменные, затем `./gradlew bootRun` (порт 8080)
-- Docker: `docker compose up --build` (порт 8080, берёт `secret.env` через `env_file`)
+Java 25 (Gradle toolchain), Spring Boot 4.2.0, Spring AI 2.1.0 (`spring-ai-starter-model-openai`), Gradle (wrapper), Lombok (`@Value`,
+`@Builder`, `@RequiredArgsConstructor`, constructor injection). Indentation — 2 spaces.
 
-## Провайдер настраивается через secret.env, дефолтов нет
+## Structure: multi-module Gradle project with three independent modules
 
-Конкретный провайдер и модель не зашиты в код — задаются переменными окружения из `secret.env` (см. `src/main/resources/application.yaml`; шаблон — `secret.env.tmp`). Все три обязательны, значений по умолчанию нет:
+- `server` — Spring AI application (port 8081), package `by.spring.ai`.
+- `client` — standalone Spring Boot application (port 8080), package `by.spring.ai.client`.
+- `auth` — standalone Spring Boot application (port 9090), package `by.spring.ai.auth`.
 
-- `OPENAI_API_KEY` — ключ провайдера (например, ключ OpenRouter)
-- `OPENAI_BASE_URL` — base URL API-совместимого провайдера (например, `https://openrouter.ai/api`)
-- `OPENAI_CHAT_OPTIONS_MODEL` — идентификатор модели провайдера
+The root `settings.gradle.kts` configures `pluginManagement` and `dependencyResolutionManagement` (`FAIL_ON_PROJECT_REPOS`) and declares the
+modules; there is no root `build.gradle.kts` — every module configures itself and takes versions from `gradle/libs.versions.toml`. Modules
+must not declare `repositories { }`.
+
+## Commands
+
+- Build all modules: `./gradlew build`; single module: `./gradlew :server:build`
+- Tests: `./gradlew test` (all modules); single module: `./gradlew :server:test`; single test:
+  `./gradlew :server:test --tests "by.spring.ai.service.SpringAiServiceTest"`
+- Run locally: `cp secret.env.tmp secret.env`, fill in the variables, then `./gradlew :server:bootRun` (port 8081); client —
+  `./gradlew :client:bootRun` (8080), auth — `./gradlew :auth:bootRun` (9090)
+- Docker: `docker compose up --build` (builds and runs server, port 8081, takes `secret.env` via `env_file`)
+
+## Provider is configured via secret.env, no defaults
+
+The concrete provider and model are not hardcoded — they are set via environment variables from `secret.env` (imported in
+`server/src/main/resources/application.yaml` as `optional:file:../secret.env[.properties]`; template — `secret.env.tmp`). All three are
+required, there are no defaults:
+
+- `OPENAI_API_KEY` — provider key (e.g. an OpenRouter key)
+- `OPENAI_BASE_URL` — base URL of the API-compatible provider (e.g. `https://openrouter.ai/api`)
+- `OPENAI_CHAT_MODEL` — provider model identifier
 
 ## API
 
-`POST /` (корень): тело `{"prompt": "<системный промпт>", "question": "<вопрос пользователя>"}` → `{"answer": "..."}`. `question` — `@NotNull`; `prompt` необязателен.
+Server (port 8081): `POST /` (root): body `{"prompt": "<system prompt>", "question": "<user question>"}` → `{"answer": "..."}`. `question`
+is `@NotNull`; `prompt` is optional.
 
-## Тесты
+## Tests
 
-Писать и обновлять тесты для нового кода; после изменений запускать `./gradlew test`.
+Write and update tests for new code; run `./gradlew test` after changes.
 
-Задача `test` подставляет dummy-ключ `OPENAI_API_KEY=test-key` (Spring AI валидирует непустой ключ при старте контекста; реальный ключ тестам не нужен, сетевых вызовов они не делают).
+The `server` module's `test` task substitutes a dummy key `OPENAI_API_KEY=test-key` (Spring AI validates a non-empty key at context startup;
+tests do not need a real key and make no network calls).
 
-## Секреты
+## Secrets
 
-`secret.env` игнорируется git и не коммитится; `secret.env.tmp` — отслеживаемый git шаблон с пустыми значениями переменных. Никогда не записывать реальные API-ключи в файлы репозитория.
+`secret.env` is gitignored and never committed; `secret.env.tmp` is a git-tracked template with empty variable values. Never write real API
+keys into files in the repository.
 
-## Коммиты
+## README: two versions are mandatory
 
-Краткие, императив, без префиксов (например: `Add support prompt & question`).
+`README.md` is the English version, `README.ru.md` is the Russian version. Mandatory rule: a change to one file must be applied to the other
+file in the corresponding language (content in sync). Each file has a language switcher in its header: a link to the other file and the
+current language in bold (`<a href="README.ru.md">Русский</a> &middot; <b>English</b>`); this rule and switcher extend to any new readme
+files.
+
+## Commits
+
+Short, imperative, no prefixes (e.g.: `Add support prompt & question`).

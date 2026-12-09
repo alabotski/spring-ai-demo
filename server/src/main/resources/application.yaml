@@ -1,0 +1,15 @@
+server:
+  port: 8081
+
+spring:
+  config:
+    # secret.env lives in the project root; bootRun/IDE run from the module directory
+    import: optional:file:secret.env[.properties]
+  application:
+    name: spring-ai-server
+  ai:
+    openai:
+      api-key: ${OPENAI_API_KEY}
+      base-url: ${OPENAI_BASE_URL}
+      chat:
+        model: ${OPENAI_CHAT_MODEL}

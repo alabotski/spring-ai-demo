@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
-# PreToolUse hook (Write|Edit): блокирует запись на что-то похожее на реальный API-ключ.
-# Разрешены: пустые значения, dummy/placeholder, ссылки на переменные окружения (${VAR}, $VAR, <...>).
-# Реальные ключи держите только в локальном secret.env (в .gitignore).
+# PreToolUse hook (Write|Edit): blocks writing anything that looks like a real API key.
+# Allowed: empty values, dummy/placeholder, references to environment variables (${VAR}, $VAR, <...>).
+# Keep real keys only in the local secret.env (it is gitignored).
 set -uo pipefail
 
 input=$(cat)
 content=$(printf '%s' "$input" | jq -r '[(.tool_input.content // ""), (.tool_input.new_string // "")] | join("\n")')
 
-# Фрагменты вида NAME_API_KEY=value / NAME_TOKEN: value и т.п.
+# Fragments like NAME_API_KEY=<value> or NAME_TOKEN=<value> (also with a colon separator)
 matches=$(printf '%s\n' "$content" | grep -oE '[A-Za-z_]*(API_KEY|APIKEY|TOKEN|SECRET|PASSWORD)[A-Za-z_]*[[:space:]]*[=:][[:space:]]*[^[:space:]]+' || true)
 
 [ -z "$matches" ] && exit 0
@@ -25,9 +25,9 @@ while IFS= read -r m; do
   esac
 
   cat >&2 <<'EOF'
-Отказано: похоже на запись реального API-ключа в файл.
-Держите реальные ключи только в локальном secret.env (он в .gitignore) и никогда не коммитьте их.
-Если это действительно dummy-значение — добавьте его в allowlist в .claude/hooks/block-real-api-key.sh.
+Refused: this looks like writing a real API key to a file.
+Keep real keys only in the local secret.env (it is gitignored) and never commit them.
+If this is really a dummy value — add it to the allowlist in .claude/hooks/block-real-api-key.sh.
 EOF
   exit 2
 done <<< "$matches"
