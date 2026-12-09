@@ -1,0 +1,17 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"$CLAUDE_PROJECT_DIR\"/.claude/hooks/block-real-api-key.sh",
+            "timeout": 10,
+            "statusMessage": "Проверка на реальные API-ключи"
+          }
+        ]
+      }
+    ]
+  }
+}

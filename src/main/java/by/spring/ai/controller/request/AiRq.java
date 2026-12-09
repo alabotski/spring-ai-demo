@@ -7,6 +7,7 @@ import lombok.Value;
 public class AiRq {
 
   String prompt;
+
   @NotNull
   String question;
 }
