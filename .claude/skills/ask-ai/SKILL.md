@@ -1,51 +1,56 @@
 ---
 name: ask-ai
-description: Отправить вопрос локальному приложению spring-ai-demo (POST /) и показать ответ модели. Вызывается пользователем как /ask-ai <вопрос>.
+description: Send a question to the local spring-ai-demo application (POST /) and show the model answer. Invoked by the user as /ask-ai <question>.
 disable-model-invocation: true
 ---
 
 # /ask-ai
 
-Отправляет вопрос в приложение spring-ai-demo и показывает ответ модели.
-Аргумент: `$ARGUMENTS` — вопрос пользователя. Если аргументы пустые — попроси вопрос у пользователя и остановись.
+Sends a question to the spring-ai-demo application and shows the model answer.
+Argument: `$ARGUMENTS` — the user's question. If the argument is empty — ask the user for the question and stop.
 
-## Шаги
+## Steps
 
-1. **Проверь конфиг.** Прочитай `secret.env` в корне проекта. Все три переменные обязательны (дефолтов в `application.yaml` нет): `OPENAI_API_KEY` (ключ провайдера, например OpenRouter), `OPENAI_BASE_URL`, `OPENAI_CHAT_OPTIONS_MODEL`. Если файл отсутствует или любое значение пустое — предупреди пользователя (шаблон: `cp secret.env.tmp secret.env`), попроси заполнить `secret.env` вручную и остановись (никогда не записывай ключ сам).
+1. **Check the config.** Read `secret.env` in the project root. All three variables are required (there are no defaults in
+   `application.yaml`): `OPENAI_API_KEY` (provider key, e.g. OpenRouter), `OPENAI_BASE_URL`, `OPENAI_CHAT_MODEL`. If the file is missing or
+   any value is empty — warn the user (template: `cp secret.env.tmp secret.env`), ask them to fill in `secret.env` manually and stop (never
+   write the key yourself).
 
-2. **Проверь, что приложение запущено:**
-
-   ```bash
-   curl -s -o /dev/null -m 2 -w '%{http_code}' http://localhost:8080/ || true
-   ```
-
-   Любой HTTP-код (в т.ч. 405) означает, что приложение отвечает. Если соединение отказано (код `000`) — переходи к шагу 3.
-
-3. **Запусти приложение в фоне** (команда Bash с `run_in_background: true`):
+2. **Check that the application is running:**
 
    ```bash
-   ./gradlew bootRun
+   curl -s -o /dev/null -m 2 -w '%{http_code}' http://localhost:8081/ || true
    ```
 
-   Дождись подъёма, опрашивая порт (до ~90 секунд, Gradle может собирать проект):
+   Any HTTP code (including 405) means the application responds. If the connection is refused (code `000`) — go to step 3.
+
+3. **Start the application in the background** (Bash command with `run_in_background: true`):
+
+   ```bash
+   ./gradlew :server:bootRun
+   ```
+
+   Wait for it to come up by polling the port (up to ~90 seconds, Gradle may build the project):
 
    ```bash
    for i in $(seq 1 45); do
-     code=$(curl -s -o /dev/null -m 2 -w '%{http_code}' http://localhost:8080/ || true)
+     code=$(curl -s -o /dev/null -m 2 -w '%{http_code}' http://localhost:8081/ || true)
      [ "$code" != "000" ] && echo "UP ($code)" && break
      sleep 2
    done
    ```
 
-   Если не поднялось — покажи пользователю хвост вывода фоновой задачи и остановись.
+   If it does not come up — show the user the tail of the background task output and stop.
 
-4. **Отправь вопрос** (вопрос передаётся через `jq --arg`, чтобы безопасно экранировать кавычки и спецсимволы):
+4. **Send the question** (the question is passed via `jq --arg` to safely escape quotes and special characters):
 
    ```bash
-   jq -n --arg q "$ARGUMENTS" '{prompt: "Отвечай кратко и по-русски.", question: $q}' \
-     | curl -s -X POST http://localhost:8080/ -H 'Content-Type: application/json' -d @-
+   jq -n --arg q "$ARGUMENTS" '{prompt: "Answer briefly.", question: $q}' \
+     | curl -s -X POST http://localhost:8081/ -H 'Content-Type: application/json' -d @-
    ```
 
-5. **Покажи пользователю** поле `answer` из ответа (целиком, без лишнего оформления). Если вернулась ошибка — покажи её и объясни вероятную причину (невалидный ключ, лимиты или недоступность провайдера, таймаут модели).
+5. **Show the user** the `answer` field from the response (in full, without extra formatting). If an error is returned — show it and explain
+   the likely cause (invalid key, provider limits or unavailability, model timeout).
 
-6. **Сообщи**, что приложение осталось запущено в фоне (если запускалось этим скиллом), и что его можно остановить по запросу пользователя (`pkill -f bootRun`). Сам не убивай процесс без просьбы.
+6. **Tell** the user that the application is still running in the background (if it was started by this skill), and that it can be stopped
+   on request (`pkill -f bootRun`). Do not kill the process yourself without being asked.
