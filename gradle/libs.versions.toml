@@ -9,8 +9,6 @@ spring-boot-starter-web = { module = "org.springframework.boot:spring-boot-start
 spring-boot-starter-validation = { module = "org.springframework.boot:spring-boot-starter-validation", version.ref = "springBoot" }
 spring-boot-starter-test = { module = "org.springframework.boot:spring-boot-starter-test", version.ref = "springBoot" }
 spring-ai-starter-model-openai = { module = "org.springframework.ai:spring-ai-starter-model-openai", version.ref = "springAi" }
-# The BOM is wired in build.gradle.kts via libs.versions.springAi (mavenBom does not accept a Provider)
-# Version is assigned by the Spring Boot BOM (managed by the plugin)
 junit-platform-launcher.module = "org.junit.platform:junit-platform-launcher"
 
 [plugins]

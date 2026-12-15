@@ -14,44 +14,55 @@ Java 25 (Gradle toolchain), Spring Boot 4.2.0, Spring AI 2.1.0 (`spring-ai-start
 
 ## Structure: multi-module Gradle project with three independent modules
 
-- `server` — Spring AI application (port 8081), package `by.spring.ai`.
-- `client` — standalone Spring Boot application (port 8080), package `by.spring.ai.client`.
+- `client` — Spring AI application (port 8080), package `by.spring.ai.client`.
+- `server` — standalone Spring Boot application (port 8081), package `by.spring.ai.server`.
 - `auth` — standalone Spring Boot application (port 9090), package `by.spring.ai.auth`.
 
-The root `settings.gradle.kts` configures `pluginManagement` and `dependencyResolutionManagement` (`FAIL_ON_PROJECT_REPOS`) and declares the
-modules; there is no root `build.gradle.kts` — every module configures itself and takes versions from `gradle/libs.versions.toml`. Modules
-must not declare `repositories { }`.
+The root `settings.gradle.kts` declares the modules; there is no root `build.gradle.kts` — every module configures itself and takes versions
+from `gradle/libs.versions.toml`. Build logic lives in `buildSrc` (convention plugin `java-conventions`).
 
 ## Commands
 
-- Build all modules: `./gradlew build`; single module: `./gradlew :server:build`
-- Tests: `./gradlew test` (all modules); single module: `./gradlew :server:test`; single test:
-  `./gradlew :server:test --tests "by.spring.ai.service.SpringAiServiceTest"`
-- Run locally: `cp secret.env.tmp secret.env`, fill in the variables, then `./gradlew :server:bootRun` (port 8081); client —
-  `./gradlew :client:bootRun` (8080), auth — `./gradlew :auth:bootRun` (9090)
-- Docker: `docker compose up --build` (builds and runs server, port 8081, takes `secret.env` via `env_file`)
+- Build all modules: `./gradlew build`; single module: `./gradlew :client:build`
+- Tests: `./gradlew test` (all modules); single module: `./gradlew :client:test`; integration tests: `./gradlew :client:integrationTest`;
+  single test: `./gradlew :client:test --tests "by.spring.ai.client.service.ChatServiceTest"`
+- Run locally: `cp secret.env.tmp secret.env`, fill in the variables, then `./gradlew :client:bootRun` (port 8080); server —
+  `./gradlew :server:bootRun` (8081), auth — `./gradlew :auth:bootRun` (9090)
+- Docker: `docker compose up --build` (builds the application and runs it in a container, takes `secret.env` via `env_file`)
 
 ## Provider is configured via secret.env, no defaults
 
 The concrete provider and model are not hardcoded — they are set via environment variables from `secret.env` (imported in
-`server/src/main/resources/application.yaml` as `optional:file:../secret.env[.properties]`; template — `secret.env.tmp`). All three are
+`client/src/main/resources/application.yaml` as `optional:file:secret.env[.properties]`; template — `secret.env.tmp`). All three are
 required, there are no defaults:
 
 - `OPENAI_API_KEY` — provider key (e.g. an OpenRouter key)
 - `OPENAI_BASE_URL` — base URL of the API-compatible provider (e.g. `https://openrouter.ai/api`)
-- `OPENAI_CHAT_MODEL` — provider model identifier
+- `OPENAI_RESPONSES_MODEL` — provider model identifier
 
 ## API
 
-Server (port 8081): `POST /` (root): body `{"prompt": "<system prompt>", "question": "<user question>"}` → `{"answer": "..."}`. `question`
+Client (port 8080): `POST /` (root): body `{"prompt": "<system prompt>", "question": "<user question>"}` → `{"answer": ["..."]}`. `question`
 is `@NotNull`; `prompt` is optional.
+
+## Code
+
+**Mandatory rules for code:**
+
+1. **Use lombok whenever possible**.
+2. **Use `var` whenever possible** — prefer type inference with `var` over explicit type declarations.
 
 ## Tests
 
-Write and update tests for new code; run `./gradlew test` after changes.
+**Mandatory rules for tests:**
 
-The `server` module's `test` task substitutes a dummy key `OPENAI_API_KEY=test-key` (Spring AI validates a non-empty key at context startup;
-tests do not need a real key and make no network calls).
+1. **Use AssertJ for all assertions** — never use JUnit's `assertEquals`, `assertTrue`, etc. Always use AssertJ's `assertThat` and its fluent API.
+2. **Write tests for every code change** — any change to the code must be accompanied by corresponding tests.
+
+Run `./gradlew clean check` after changes to ensure all tests pass.
+
+Tests make no network calls: unit tests mock `ChatClient`, integration tests only check that the context loads. No real API key is needed —
+any non-empty value in `secret.env` (or the `OPENAI_API_KEY` environment variable) is enough.
 
 ## Secrets
 

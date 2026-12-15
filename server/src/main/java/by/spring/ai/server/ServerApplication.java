@@ -1,4 +1,4 @@
-package by.spring.ai;
+package by.spring.ai.server;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;

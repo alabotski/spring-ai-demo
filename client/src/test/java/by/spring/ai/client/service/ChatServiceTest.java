@@ -1,24 +1,26 @@
-package by.spring.ai.service;
+package by.spring.ai.client.service;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import java.util.List;
+
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.ai.chat.client.ChatClient;
 
-import by.spring.ai.controller.request.AiRq;
-import by.spring.ai.controller.response.AiRs;
+import by.spring.ai.client.controller.request.ChatRq;
+import by.spring.ai.client.controller.response.ChatRs;
 
 @ExtendWith(MockitoExtension.class)
-class SpringAiServiceTest {
+class ChatServiceTest {
 
   @Mock
-  private ChatClient.Builder chatClientBuilder;
+  private ChatClient.Builder builder;
 
   @Mock
   private ChatClient chatClient;
@@ -29,22 +31,31 @@ class SpringAiServiceTest {
   @Mock
   private ChatClient.CallResponseSpec callResponseSpec;
 
-  @InjectMocks
-  private SpringAiService service;
+  private ChatService service;
+
+  @BeforeEach
+  void setUp() {
+    when(builder.build()).thenReturn(chatClient);
+    service = new ChatService(builder);
+  }
 
   @Test
   void sendPromptSendsSystemAndUserMessagesAndWrapsAnswer() {
-    when(chatClientBuilder.build()).thenReturn(chatClient);
+    var expected = ChatRs.builder()
+        .answer(List.of("model answer"))
+        .build();
+
     when(chatClient.prompt()).thenReturn(requestSpec);
     when(requestSpec.system("sys prompt")).thenReturn(requestSpec);
     when(requestSpec.user("user question")).thenReturn(requestSpec);
     when(requestSpec.call()).thenReturn(callResponseSpec);
-    when(callResponseSpec.content()).thenReturn("model answer");
+    when(callResponseSpec.entity(ChatRs.class)).thenReturn(expected);
 
-    AiRs response = service.sendPrompt(new AiRq("sys prompt", "user question"));
+    var response = service.sendPrompt(new ChatRq("sys prompt", "user question"));
 
-    assertEquals("model answer", response.getAnswer());
+    assertThat(response.getAnswer()).containsExactly("model answer");
     verify(requestSpec).system("sys prompt");
     verify(requestSpec).user("user question");
+    verify(callResponseSpec).entity(ChatRs.class);
   }
 }

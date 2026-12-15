@@ -1,10 +1,10 @@
-package by.spring.ai.controller.request;
+package by.spring.ai.client.controller.request;
 
 import jakarta.validation.constraints.NotNull;
 import lombok.Value;
 
 @Value
-public class AiRq {
+public class ChatRq {
 
   String prompt;
 
