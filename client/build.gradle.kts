@@ -1,24 +1,19 @@
 plugins {
-    java
-    alias(libs.plugins.spring.boot)
+    id("java-conventions")
 }
 
 group = "by.spring.ai"
 version = "0.0.1-SNAPSHOT"
 description = "Client application"
 
-java {
-    toolchain {
-        languageVersion = JavaLanguageVersion.of(25)
-    }
-}
-
 dependencies {
     implementation(libs.spring.boot.starter.web)
-    testImplementation(libs.spring.boot.starter.test)
-    testRuntimeOnly(libs.junit.platform.launcher)
+    implementation(libs.spring.boot.starter.validation)
+    implementation(libs.spring.ai.starter.model.openai)
 }
 
-tasks.named<Test>("test") {
-    useJUnitPlatform()
+dependencyManagement {
+    imports {
+        mavenBom("org.springframework.ai:spring-ai-bom:${libs.versions.springAi.get()}")
+    }
 }

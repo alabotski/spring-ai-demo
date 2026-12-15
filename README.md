@@ -4,7 +4,7 @@
 
 # spring-ai-demo
 
-Demo multi-module project built on **Spring Boot + Spring AI**: the `server` module takes a user question, sends it to an LLM provider (via
+Demo multi-module project built on **Spring Boot + Spring AI**: the `client` module takes a user question, sends it to an LLM provider (via
 `ChatClient` with a system prompt and a user message) and returns the model's answer.
 
 ## Project structure
@@ -13,8 +13,8 @@ A Gradle project of three independent modules (versions live in `gradle/libs.ver
 
 | Module   | Description                            | Port |
 |----------|----------------------------------------|------|
-| `server` | Spring AI application (main API)       | 8081 |
-| `client` | Client Spring Boot application         | 8080 |
+| `client` | Spring AI application (main API)       | 8080 |
+| `server` | Server Spring Boot application        | 8081 |
 | `auth`   | Spring Boot authentication application | 9090 |
 
 ## Stack
@@ -32,26 +32,26 @@ A Gradle project of three independent modules (versions live in `gradle/libs.ver
    cp secret.env.tmp secret.env
    ```
 
-   | Variable            | Value                                                                      |
-   |---------------------|----------------------------------------------------------------------------|
-   | `OPENAI_API_KEY`    | your provider's key (e.g. OpenRouter)                                      |
-   | `OPENAI_BASE_URL`   | base URL of the API-compatible provider (e.g. `https://openrouter.ai/api`) |
-   | `OPENAI_CHAT_MODEL` | provider model identifier                                                  |
+   | Variable              | Value                                                                      |
+   |-----------------------|----------------------------------------------------------------------------|
+   | `OPENAI_API_KEY`      | your provider's key (e.g. OpenRouter)                                      |
+   | `OPENAI_BASE_URL`     | base URL of the API-compatible provider (e.g. `https://openrouter.ai/api`) |
+   | `OPENAI_RESPONSES_MODEL` | provider model identifier                                              |
 
 2. Start the modules you need:
 
    ```bash
-   ./gradlew :server:bootRun   # 8081
    ./gradlew :client:bootRun   # 8080
+   ./gradlew :server:bootRun   # 8081
    ./gradlew :auth:bootRun     # 9090
    ```
 
-The `secret.env` file (at the repository root) is gitignored — real keys are never committed. The `server` module picks it up at startup
-(`optional:file:../secret.env`).
+The `secret.env` file (at the repository root) is gitignored — real keys are never committed. The `client` module picks it up at startup
+(`optional:file:secret.env[.properties]`).
 
 ## API
 
-### Server — `POST http://localhost:8081/`
+### Client — `POST http://localhost:8080/`
 
 Request body:
 
@@ -66,14 +66,14 @@ Response:
 
 ```json
 {
-   "answer": "<model answer>"
+   "answer": ["<model answer>"]
 }
 ```
 
 Example:
 
 ```bash
-curl -X POST http://localhost:8081/ \
+curl -X POST http://localhost:8080/ \
   -H 'Content-Type: application/json' \
   -d '{"prompt": "Answer briefly.", "question": "Hello!"}'
 ```
@@ -84,14 +84,15 @@ curl -X POST http://localhost:8081/ \
 docker compose up --build
 ```
 
-Compose builds and runs the `server` module (port 8081); the service takes its variables from the local `secret.env` (via `env_file`).
+Compose builds the application and runs it in a container; the service takes its variables from the local `secret.env` (via `env_file`).
 
 ## Tests
 
 ```bash
-./gradlew test          # all modules
-./gradlew :server:test  # server only
+./gradlew test                     # all modules
+./gradlew :client:test             # client unit tests only
+./gradlew :client:integrationTest # client integration tests only
 ```
 
-No real API key is needed for tests: the `test` task of the `server` module substitutes a dummy value `OPENAI_API_KEY=test-key` (Spring AI
-validates a non-empty key at context startup); the tests make no network calls.
+The tests make no network calls: unit tests mock `ChatClient`, and integration tests only check that the context loads. No real API key is
+needed — any non-empty value in `secret.env` (or the `OPENAI_API_KEY` environment variable) is enough.

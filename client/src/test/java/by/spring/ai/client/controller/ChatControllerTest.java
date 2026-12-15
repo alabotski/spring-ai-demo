@@ -1,10 +1,11 @@
-package by.spring.ai.controller;
+package by.spring.ai.client.controller;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+
+import java.util.List;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -15,38 +16,43 @@ import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
-import by.spring.ai.controller.response.AiRs;
-import by.spring.ai.service.SpringAiService;
+import by.spring.ai.client.controller.response.ChatRs;
+import by.spring.ai.client.service.ChatService;
 
 @ExtendWith(MockitoExtension.class)
-class SpringAiControllerTest {
+class ChatControllerTest {
 
   @Mock
-  private SpringAiService service;
+  private ChatService service;
 
   private MockMvc mockMvc;
 
   @BeforeEach
   void setUp() {
-    mockMvc = MockMvcBuilders.standaloneSetup(new SpringAiController(service)).build();
+    mockMvc = MockMvcBuilders.standaloneSetup(new ChatController(service)).build();
   }
 
   @Test
   void returnsAnswerForValidRequest() throws Exception {
-    when(service.sendPrompt(any())).thenReturn(AiRs.builder().answer("42").build());
+    when(service.sendPrompt(any())).thenReturn(ChatRs.builder().answer(List.of("42")).build());
 
-    mockMvc.perform(post("/")
+    var result = mockMvc.perform(post("/")
             .contentType(MediaType.APPLICATION_JSON)
             .content("{\"prompt\":\"p\",\"question\":\"q\"}"))
-        .andExpect(status().isOk())
-        .andExpect(jsonPath("$.answer").value("42"));
+        .andReturn();
+
+    var response = result.getResponse();
+    assertThat(response.getStatus()).isEqualTo(200);
+    assertThat(response.getContentAsString()).contains("\"answer\":[\"42\"]");
   }
 
   @Test
   void rejectsRequestWithoutQuestion() throws Exception {
-    mockMvc.perform(post("/")
+    var result = mockMvc.perform(post("/")
             .contentType(MediaType.APPLICATION_JSON)
             .content("{\"prompt\":\"p\"}"))
-        .andExpect(status().isBadRequest());
+        .andReturn();
+
+    assertThat(result.getResponse().getStatus()).isEqualTo(400);
   }
 }

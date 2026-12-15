@@ -1,11 +1,11 @@
 services:
   server:
-    image: spring-ai-server:latest
+    image: spring-ai-client:latest
     build:
       context: .
       args:
         DOCKER_BUILDKIT: 1
     restart: "no"
     ports:
-      - "8081:8081"
+      - "8080:8080"
     env_file: secret.env

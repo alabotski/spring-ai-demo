@@ -1,25 +1,25 @@
-package by.spring.ai.controller;
+package by.spring.ai.client.controller;
 
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
-import by.spring.ai.controller.request.AiRq;
-import by.spring.ai.controller.response.AiRs;
-import by.spring.ai.service.SpringAiService;
+import by.spring.ai.client.controller.request.ChatRq;
+import by.spring.ai.client.controller.response.ChatRs;
+import by.spring.ai.client.service.ChatService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 
 @RestController
 @Validated
 @RequiredArgsConstructor
-public class SpringAiController {
+public class ChatController {
 
-  private final SpringAiService service;
+  private final ChatService service;
 
   @PostMapping
-  public AiRs sendPrompt(@RequestBody @Valid AiRq rq) {
+  public ChatRs sendPrompt(@RequestBody @Valid ChatRq rq) {
     return service.sendPrompt(rq);
   }
 }
