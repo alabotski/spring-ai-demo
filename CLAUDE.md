@@ -9,8 +9,9 @@ exception is `README.ru.md`, which is deliberately Russian (see "README: two ver
 
 ## Stack
 
-Java 25 (Gradle toolchain), Spring Boot 4.2.0, Spring AI 2.1.0 (`spring-ai-starter-model-openai`), Gradle (wrapper), Lombok (`@Value`,
-`@Builder`, `@RequiredArgsConstructor`, constructor injection). Indentation — 2 spaces.
+Java 25 (Gradle toolchain), Spring Boot 4.2.0, Spring AI 2.1.0 (`spring-ai-starter-model-openai`, tool-search advisor, vector store,
+session advisor, transformers), Gradle (wrapper), Lombok (`@Slf4j`, `@RequiredArgsConstructor`, constructor injection), AspectJ.
+Request/response DTOs are records. Indentation — 2 spaces.
 
 ## Structure: multi-module Gradle project with three independent modules
 
@@ -42,8 +43,12 @@ required, there are no defaults:
 
 ## API
 
-Client (port 8080): `POST /` (root): body `{"prompt": "<system prompt>", "question": "<user question>"}` → `{"answer": ["..."]}`. `question`
-is `@NotNull`; `prompt` is optional.
+Client (port 8080):
+
+- `POST /chat`: body `{"prompt": "<system prompt>", "question": "<user question>"}` → `{"answer": ["..."]}`. `question` is `@NotNull`;
+  `prompt` is optional.
+- `POST /tools/date`, `POST /tools/weather`: body `{"question": "<user question>"}` → `{"answer": ["..."]}`. `question` is `@NotNull`.
+  Tool calling: the model decides which tools to invoke (date/time, weather via NWS API).
 
 ## Code
 
@@ -61,8 +66,8 @@ is `@NotNull`; `prompt` is optional.
 
 Run `./gradlew clean check` after changes to ensure all tests pass.
 
-Tests make no network calls: unit tests mock `ChatClient`, integration tests only check that the context loads. No real API key is needed —
-any non-empty value in `secret.env` (or the `OPENAI_API_KEY` environment variable) is enough.
+Tests make no network calls: unit tests mock `ChatClient`, integration tests (`@WebMvcTest`) check controller endpoints with a mocked
+service. No real API key is needed — any non-empty value in `secret.env` (or the `OPENAI_API_KEY` environment variable) is enough.
 
 ## Secrets
 

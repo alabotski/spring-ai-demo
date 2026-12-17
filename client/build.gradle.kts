@@ -9,7 +9,12 @@ description = "Client application"
 dependencies {
     implementation(libs.spring.boot.starter.web)
     implementation(libs.spring.boot.starter.validation)
+    implementation(libs.spring.boot.starter.aspectj)
     implementation(libs.spring.ai.starter.model.openai)
+    implementation(libs.spring.ai.starter.tool.search.advisor)
+    implementation(libs.spring.ai.vector.store)
+    implementation(libs.spring.ai.session.advisor)
+    implementation(libs.spring.ai.starter.model.transformers)
 }
 
 dependencyManagement {

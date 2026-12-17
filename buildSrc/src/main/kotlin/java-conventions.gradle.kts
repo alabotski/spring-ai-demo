@@ -33,9 +33,9 @@ val intTestRuntimeOnly = configurations.getByName("intTestRuntimeOnly")
 configurations["intTestRuntimeOnly"].extendsFrom(configurations.runtimeOnly.get())
 
 dependencies {
-    testImplementation(libs.findLibrary("spring-boot-starter-test").get())
+    testImplementation(libs.findLibrary("spring-boot-starter-webmvc-test").get())
     testRuntimeOnly(libs.findLibrary("junit-platform-launcher").get())
-    intTestImplementation(libs.findLibrary("spring-boot-starter-test").get())
+    intTestImplementation(libs.findLibrary("spring-boot-starter-webmvc-test").get())
     intTestRuntimeOnly(libs.findLibrary("junit-platform-launcher").get())
 }
 
