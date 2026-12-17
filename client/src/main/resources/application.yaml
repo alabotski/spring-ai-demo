@@ -7,6 +7,9 @@ spring:
     import: optional:file:secret.env[.properties]
   application:
     name: spring-ai-client
+  threads:
+    virtual:
+      enabled: true
   ai:
     openai:
       api-key: ${OPENAI_API_KEY}
@@ -15,3 +18,15 @@ spring:
         api: responses
       responses:
         model: ${OPENAI_RESPONSES_MODEL}
+    chat:
+      client:
+        tool-search-advisor:
+          enabled: true
+          tool-index-type: vector
+          max-results: 3
+          reference-tool-name-accumulation: true
+
+logging:
+  level:
+    by.spring.ai: DEBUG
+    org.springframework.ai.chat.client.advisor.SimpleLoggerAdvisor: DEBUG

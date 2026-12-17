@@ -14,7 +14,7 @@ dependencies {
     implementation(plugin(libs.plugins.spring.boot))
     implementation(plugin(libs.plugins.dependency.management))
 
-    testImplementation(libs.spring.boot.starter.test)
+    testImplementation(libs.spring.boot.starter.webmvc.test)
     testRuntimeOnly(libs.junit.platform.launcher)
 }
 

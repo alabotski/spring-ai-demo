@@ -5,7 +5,8 @@
 # spring-ai-demo
 
 Демонстрационный многомодульный проект на **Spring Boot + Spring AI**: модуль `client` принимает вопрос пользователя, отправляет его
-LLM-провайдеру (через `ChatClient` с системным промптом и сообщением пользователя) и возвращает ответ модели.
+LLM-провайдеру (через `ChatClient` с системным промптом и сообщением пользователя), поддерживает вызов инструментов (инструменты даты/времени
+и погоды с tool-search advisor и памятью сессии) и возвращает ответ модели.
 
 ## Структура проекта
 
@@ -21,8 +22,8 @@ Gradle-проект из трёх независимых модулей (вер�
 
 - Java 25 (Gradle toolchain)
 - Spring Boot 4.2.0
-- Spring AI 2.1.0 (`spring-ai-starter-model-openai`)
-- Gradle (wrapper), Lombok
+- Spring AI 2.1.0 (`spring-ai-starter-model-openai`, tool-search advisor, vector store, session advisor, transformers)
+- Gradle (wrapper), Lombok, AspectJ
 
 ## Быстрый старт
 
@@ -51,7 +52,7 @@ Gradle-проект из трёх независимых модулей (вер�
 
 ## API
 
-### Client — `POST http://localhost:8080/`
+### Чат — `POST http://localhost:8080/chat`
 
 Тело запроса:
 
@@ -73,9 +74,39 @@ Gradle-проект из трёх независимых модулей (вер�
 Пример:
 
 ```bash
-curl -X POST http://localhost:8080/ \
+curl -X POST http://localhost:8080/chat \
   -H 'Content-Type: application/json' \
   -d '{"prompt": "Отвечай кратко и по-русски.", "question": "Привет!"}'
+```
+
+### Инструменты — `POST http://localhost:8080/tools/date` и `POST /tools/weather`
+
+Тело запроса:
+
+```json
+{
+  "question": "<вопрос пользователя, обязателен>"
+}
+```
+
+Ответ:
+
+```json
+{
+  "answer": ["<ответ модели>"]
+}
+```
+
+Эндпоинты `/tools/*` дают вызов инструментов: модель сама решает, какие инструменты вызвать (текущие дата и время, прогноз погоды и
+предупреждения через NWS API). Tool-search advisor сужает каталог инструментов до релевантных для каждого запроса, а память сессии
+сохраняет контекст диалога.
+
+Пример:
+
+```bash
+curl -X POST http://localhost:8080/tools/date \
+  -H 'Content-Type: application/json' \
+  -d '{"question": "Какое сегодня число?"}'
 ```
 
 ## Docker
@@ -94,5 +125,6 @@ Compose собирает приложение и запускает его в к
 ./gradlew :client:integrationTest # только интеграционные тесты client
 ```
 
-Тесты не делают сетевых вызовов: юнит-тесты мокают `ChatClient`, интеграционные проверки только загружают контекст. Реальный API-ключ не
-нужен — достаточно любого непустого значения в `secret.env` (или переменной окружения `OPENAI_API_KEY`).
+Тесты не делают сетевых вызовов: юнит-тесты мокают `ChatClient`, интеграционные тесты (`@WebMvcTest`) проверяют эндпоинты контроллеров
+с мокированным сервисом. Реальный API-ключ не нужен — достаточно любого непустого значения в `secret.env` (или переменной окружения
+`OPENAI_API_KEY`).

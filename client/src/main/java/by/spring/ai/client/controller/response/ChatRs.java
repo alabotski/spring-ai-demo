@@ -2,12 +2,6 @@ package by.spring.ai.client.controller.response;
 
 import java.util.List;
 
-import lombok.Builder;
-import lombok.Value;
+public record ChatRs(List<String> answer) {
 
-@Value
-@Builder
-public class ChatRs {
-
-  List<String> answer;
 }

@@ -5,7 +5,8 @@
 # spring-ai-demo
 
 Demo multi-module project built on **Spring Boot + Spring AI**: the `client` module takes a user question, sends it to an LLM provider (via
-`ChatClient` with a system prompt and a user message) and returns the model's answer.
+`ChatClient` with a system prompt and a user message), supports tool calling (date/time and weather tools with a tool-search advisor and
+session memory) and returns the model's answer.
 
 ## Project structure
 
@@ -21,8 +22,8 @@ A Gradle project of three independent modules (versions live in `gradle/libs.ver
 
 - Java 25 (Gradle toolchain)
 - Spring Boot 4.2.0
-- Spring AI 2.1.0 (`spring-ai-starter-model-openai`)
-- Gradle (wrapper), Lombok
+- Spring AI 2.1.0 (`spring-ai-starter-model-openai`, tool-search advisor, vector store, session advisor, transformers)
+- Gradle (wrapper), Lombok, AspectJ
 
 ## Quick start
 
@@ -51,7 +52,7 @@ The `secret.env` file (at the repository root) is gitignored — real keys are n
 
 ## API
 
-### Client — `POST http://localhost:8080/`
+### Chat — `POST http://localhost:8080/chat`
 
 Request body:
 
@@ -73,9 +74,39 @@ Response:
 Example:
 
 ```bash
-curl -X POST http://localhost:8080/ \
+curl -X POST http://localhost:8080/chat \
   -H 'Content-Type: application/json' \
   -d '{"prompt": "Answer briefly.", "question": "Hello!"}'
+```
+
+### Tools — `POST http://localhost:8080/tools/date` and `POST /tools/weather`
+
+Request body:
+
+```json
+{
+   "question": "<user question, required>"
+}
+```
+
+Response:
+
+```json
+{
+   "answer": ["<model answer>"]
+}
+```
+
+The `/tools/*` endpoints expose tool calling: the model decides which tools to invoke on its own (current date and time, weather forecast
+and alerts via the NWS API). A tool-search advisor narrows the tool catalog to the tools relevant to each request, and session memory
+keeps the conversation context.
+
+Example:
+
+```bash
+curl -X POST http://localhost:8080/tools/date \
+  -H 'Content-Type: application/json' \
+  -d '{"question": "What day is it today?"}'
 ```
 
 ## Docker
@@ -94,5 +125,5 @@ Compose builds the application and runs it in a container; the service takes its
 ./gradlew :client:integrationTest # client integration tests only
 ```
 
-The tests make no network calls: unit tests mock `ChatClient`, and integration tests only check that the context loads. No real API key is
-needed — any non-empty value in `secret.env` (or the `OPENAI_API_KEY` environment variable) is enough.
+The tests make no network calls: unit tests mock `ChatClient`, and integration tests (`@WebMvcTest`) hit the controller endpoints with a
+mocked service. No real API key is needed — any non-empty value in `secret.env` (or the `OPENAI_API_KEY` environment variable) is enough.

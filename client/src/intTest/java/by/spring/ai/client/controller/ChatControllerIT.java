@@ -7,36 +7,30 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 
 import java.util.List;
 
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.Mock;
-import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.http.MediaType;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import by.spring.ai.client.controller.response.ChatRs;
 import by.spring.ai.client.service.ChatService;
+import lombok.RequiredArgsConstructor;
 
-@ExtendWith(MockitoExtension.class)
-class ChatControllerTest {
+@WebMvcTest({ChatController.class})
+@RequiredArgsConstructor(onConstructor = @__(@Autowired))
+@MockitoBean(types = ChatService.class)
+class ChatControllerIT {
 
-  @Mock
-  private ChatService service;
-
-  private MockMvc mockMvc;
-
-  @BeforeEach
-  void setUp() {
-    mockMvc = MockMvcBuilders.standaloneSetup(new ChatController(service)).build();
-  }
+  private final MockMvc mockMvc;
+  private final ChatService service;
 
   @Test
   void returnsAnswerForValidRequest() throws Exception {
-    when(service.sendPrompt(any())).thenReturn(ChatRs.builder().answer(List.of("42")).build());
+    when(service.chat(any())).thenReturn(new ChatRs(List.of("42")));
 
-    var result = mockMvc.perform(post("/")
+    var result = mockMvc.perform(post("/chat")
             .contentType(MediaType.APPLICATION_JSON)
             .content("{\"prompt\":\"p\",\"question\":\"q\"}"))
         .andReturn();
@@ -48,7 +42,7 @@ class ChatControllerTest {
 
   @Test
   void rejectsRequestWithoutQuestion() throws Exception {
-    var result = mockMvc.perform(post("/")
+    var result = mockMvc.perform(post("/chat")
             .contentType(MediaType.APPLICATION_JSON)
             .content("{\"prompt\":\"p\"}"))
         .andReturn();

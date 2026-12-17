@@ -1,13 +1,7 @@
 package by.spring.ai.client.controller.request;
 
 import jakarta.validation.constraints.NotNull;
-import lombok.Value;
 
-@Value
-public class ChatRq {
+public record ChatRq(String prompt, @NotNull String question) {
 
-  String prompt;
-
-  @NotNull
-  String question;
 }
