@@ -24,6 +24,6 @@ public class ToolLogAspect {
         .map(ToolRq.class::cast)
         .findFirst()
         .ifPresentOrElse(rq -> logger.info("Sending request userText: \"{}\"", rq.question()),
-            () -> logger.info(NOT_FOUND_ERROR));
+            () -> logger.error(NOT_FOUND_ERROR));
   }
 }

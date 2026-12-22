@@ -10,8 +10,10 @@ dependencies {
     implementation(libs.spring.boot.starter.webmvc)
     implementation(libs.spring.boot.starter.jdbc)
     implementation(libs.spring.boot.starter.security.oauth2.authorization.server)
+    implementation(libs.spring.boot.starter.flyway)
     implementation(libs.mcp.authorization.server.spring.boot)
 
+    implementation(libs.flyway.database.postgresql)
     runtimeOnly(libs.postgresql)
 
     testImplementation(libs.testcontainers.postgresql)

@@ -25,6 +25,20 @@ spring:
           tool-index-type: vector
           max-results: 3
           reference-tool-name-accumulation: true
+    mcp:
+      client:
+        streamable-http:
+          connections:
+            spring-ai-server:
+              url: http://localhost:8081
+              protocol: MODERN
+  #        initialized: true
+  #        enabled: true
+  #        type: sync
+  #        authorization:
+#          dynamic-client-registration:
+#            enabled: true
+#            allow-loopback-addresses: true
 
 logging:
   level:

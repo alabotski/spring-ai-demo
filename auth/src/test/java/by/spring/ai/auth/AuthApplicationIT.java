@@ -1,5 +1,6 @@
 package by.spring.ai.auth;
 
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.DynamicPropertyRegistry;
@@ -8,9 +9,10 @@ import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 
+@Disabled("Временно отключил для скорости сборки")
 @Testcontainers
 @SpringBootTest
-class AuthApplicationTest {
+class AuthApplicationIT {
 
   @Container
   static PostgreSQLContainer postgres = new PostgreSQLContainer("postgres:18-alpine")

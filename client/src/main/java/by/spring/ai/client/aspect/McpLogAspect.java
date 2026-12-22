@@ -1,0 +1,29 @@
+package by.spring.ai.client.aspect;
+
+import java.util.Arrays;
+
+import org.aspectj.lang.JoinPoint;
+import org.aspectj.lang.annotation.Aspect;
+import org.aspectj.lang.annotation.Before;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Component;
+
+import by.spring.ai.client.controller.request.McpRq;
+
+@Aspect
+@Component
+public class McpLogAspect {
+
+  private final static String NOT_FOUND_ERROR = "not_found";
+
+  @Before("@annotation(McpLog)")
+  public void logMethod(JoinPoint joinPoint) {
+    var logger = LoggerFactory.getLogger(joinPoint.getSignature().getDeclaringType());
+    Arrays.stream(joinPoint.getArgs())
+        .filter(object -> McpRq.class.isAssignableFrom(object.getClass()))
+        .map(McpRq.class::cast)
+        .findFirst()
+        .ifPresentOrElse(rq -> logger.info("Sending request systemText: \"{}\", userText: \"{}\"", rq.prompt(), rq.question()),
+            () -> logger.error(NOT_FOUND_ERROR));
+  }
+}

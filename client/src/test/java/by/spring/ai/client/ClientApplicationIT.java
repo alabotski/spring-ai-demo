@@ -1,10 +1,10 @@
-package by.spring.ai.server;
+package by.spring.ai.client;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 
 @SpringBootTest
-class ServerApplicationTest {
+public class ClientApplicationIT {
 
   @Test
   void contextLoads() {

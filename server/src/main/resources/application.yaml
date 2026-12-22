@@ -8,8 +8,11 @@ spring:
     mcp:
       server:
         protocol: stateless
+        name: spring-ai-server
+        version: 1.0.0
+#        stdio: true
 #  security:
 #    oauth2:
 #      resourceserver:
 #        jwt:
-#          issuer-uri: ${AUTH_MODULE}
+#          issuer-uri: http://localhost:9090

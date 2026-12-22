@@ -11,6 +11,8 @@ public class JdbcConfig {
 
   @Bean
   JdbcUserDetailsManager jdbcUserDetailsManager(DataSource dataSource) {
-    return new JdbcUserDetailsManager(dataSource);
+    var dm = new JdbcUserDetailsManager(dataSource);
+    dm.setEnableUpdatePassword(true);
+    return dm;
   }
 }

@@ -24,6 +24,6 @@ public class ChatLogAspect {
         .map(ChatRq.class::cast)
         .findFirst()
         .ifPresentOrElse(rq -> logger.info("Sending request systemText: \"{}\", userText: \"{}\"", rq.prompt(), rq.question()),
-            () -> logger.info(NOT_FOUND_ERROR));
+            () -> logger.error(NOT_FOUND_ERROR));
   }
 }
