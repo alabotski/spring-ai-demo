@@ -31,12 +31,12 @@ public class TokenCounterAdvisor implements BaseAdvisor {
   }
 
   @Override
-  public @NonNull ChatClientRequest before(ChatClientRequest request, AdvisorChain chain) {
+  public @NonNull ChatClientRequest before(@NonNull ChatClientRequest request, @NonNull AdvisorChain chain) {
     return request;
   }
 
   @Override
-  public @NonNull ChatClientResponse after(ChatClientResponse response, AdvisorChain chain) {
+  public @NonNull ChatClientResponse after(ChatClientResponse response, @NonNull AdvisorChain chain) {
     var chatResponse = response.chatResponse();
     if (chatResponse == null) {
       return response;

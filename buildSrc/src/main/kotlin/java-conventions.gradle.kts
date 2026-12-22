@@ -1,5 +1,5 @@
 plugins {
-    id("java-library")
+    java
     id("io.freefair.lombok")
     id("io.spring.dependency-management")
     id("org.springframework.boot")

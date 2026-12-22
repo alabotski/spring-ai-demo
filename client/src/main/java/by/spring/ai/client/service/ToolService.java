@@ -19,8 +19,8 @@ import by.spring.ai.client.tool.WeatherTools;
 @Service
 public class ToolService {
 
-  private static String SYSTEM_DATE = "Working with date time tools";
-  private static String SYSTEM_WEATHER = "Working with weather";
+  private static final String SYSTEM_DATE = "Working with date time tools";
+  private static final String SYSTEM_WEATHER = "Working with weather";
 
   private final ChatClient chatClient;
 
@@ -32,11 +32,11 @@ public class ToolService {
   }
 
   /**
-   * Есть память
+   * Has memory
    */
   @ToolLog
   public ToolRs dateTools(ToolRq rq) {
-    //Переделать на Spring Security
+    // TODO: Rework with Spring Security
     var sessionId = UUID.randomUUID().toString();
 
     return chatClient.prompt()
@@ -49,11 +49,11 @@ public class ToolService {
   }
 
   /**
-   * Нет памяти
+   * Has no memory
    */
   @ToolLog
   public ToolRs weatherTools(ToolRq rq) {
-    //Переделать на Spring Security
+    // TODO: Rework with Spring Security
     var sessionId = UUID.randomUUID().toString();
 
     return chatClient.prompt()

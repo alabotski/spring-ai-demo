@@ -1,9 +1,6 @@
 [versions]
 springBoot = "4.2.0"
 springAi = "2.1.0"
-vectorStore = "2.1.0"
-sessionAdvisor = "2.1.0"
-modelTransformers = "2.1.0"
 dependencyManagement = "1.1.7"
 freefairLombok = "9.8.3"
 
@@ -13,9 +10,6 @@ spring-boot-starter-validation = { module = "org.springframework.boot:spring-boo
 spring-boot-starter-aspectj = { module = "org.springframework.boot:spring-boot-starter-aspectj", version.ref = "springBoot" }
 spring-ai-starter-model-openai = { module = "org.springframework.ai:spring-ai-starter-model-openai", version.ref = "springAi" }
 spring-ai-starter-tool-search-advisor = { module = "org.springframework.ai:spring-ai-starter-tool-search-advisor", version.ref = "springAi" }
-spring-ai-vector-store = { module = "org.springframework.ai:spring-ai-vector-store", version.ref = "vectorStore" }
-spring-ai-session-advisor = { module = "org.springframework.ai:spring-ai-session-advisor", version.ref = "sessionAdvisor" }
-spring-ai-starter-model-transformers = { module = "org.springframework.ai:spring-ai-starter-model-transformers", version.ref = "modelTransformers" }
 
 spring-boot-starter-webmvc-test = { module = "org.springframework.boot:spring-boot-starter-webmvc-test", version.ref = "springBoot" }
 junit-platform-launcher.module = "org.junit.platform:junit-platform-launcher"

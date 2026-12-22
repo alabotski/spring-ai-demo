@@ -1,6 +1,5 @@
 plugins {
     `kotlin-dsl`
-//    alias(libs.plugins.versions)
 }
 
 group = "by.spring.ai"
@@ -9,6 +8,7 @@ version = "0.0.1-SNAPSHOT"
 repositories {
     gradlePluginPortal()
 }
+
 dependencies {
     implementation(plugin(libs.plugins.freefair.lombok))
     implementation(plugin(libs.plugins.spring.boot))

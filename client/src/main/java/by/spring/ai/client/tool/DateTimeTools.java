@@ -17,8 +17,7 @@ import org.springframework.stereotype.Component;
 @Component
 public class DateTimeTools {
 
-  private static final Locale RU = Locale.forLanguageTag("ru");
-  private static final DateTimeFormatter FULL_DATE_FMT = DateTimeFormatter.ofPattern("EEEE, d MMMM yyyy", RU);
+  private static final DateTimeFormatter FULL_DATE_FMT = DateTimeFormatter.ofPattern("EEEE, d MMMM yyyy", Locale.ENGLISH);
 
   @Tool(description = "Get the current date and time in the user's timezone")
   public String getCurrentDateTime() {
@@ -48,7 +47,7 @@ public class DateTimeTools {
   }
 
   // ============================================================
-  // 1. ТЕКУЩИЕ день / месяц / год — текстом
+  // 1. CURRENT day / month / year — as text
   // ============================================================
 
   @Tool(description = "Get the current day by text")
@@ -67,7 +66,7 @@ public class DateTimeTools {
   }
 
   // ============================================================
-  // 2. СЛЕДУЮЩИЕ день / месяц / год — текстом
+  // 2. NEXT day / month / year — as text
   // ============================================================
 
   @Tool(description = "Get the next day by text")
@@ -86,7 +85,7 @@ public class DateTimeTools {
   }
 
   // ============================================================
-  // 3. ПРЕДЫДУЩИЕ день / месяц / год — текстом
+  // 3. PREVIOUS day / month / year — as text
   // ============================================================
 
   @Tool(description = "Get the previous day by text")
@@ -105,29 +104,37 @@ public class DateTimeTools {
   }
 
   // ============================================================
-  // 4. РАЗНИЦА МЕЖДУ ДАТАМИ — текстом
+  // 4. DIFFERENCE BETWEEN DATES — as text
   // ============================================================
+
+  private static String pluralize(long number, String word) {
+    return word + (number == 1 ? "" : "s");
+  }
 
   @Tool(description = "Get the difference between dates in days by text")
   public String daysBetweenText(@ToolParam(description = "Start date") LocalDate start,
                                 @ToolParam(description = "Finish date") LocalDate end) {
     long days = Math.abs(ChronoUnit.DAYS.between(start, end));
-    return days + " " + pluralize(days, "день", "дня", "дней");
+    return days + " " + pluralize(days, "day");
   }
 
   @Tool(description = "Get the difference between dates in months by text")
   public String monthsBetweenText(@ToolParam(description = "Start date") LocalDate start,
                                   @ToolParam(description = "Finish date") LocalDate end) {
     long months = Math.abs(ChronoUnit.MONTHS.between(start, end));
-    return months + " " + pluralize(months, "месяц", "месяца", "месяцев");
+    return months + " " + pluralize(months, "month");
   }
 
   @Tool(description = "Get the difference between dates in years by text")
   public String yearsBetweenText(@ToolParam(description = "Start date") LocalDate start,
                                  @ToolParam(description = "Finish date") LocalDate end) {
     long years = Math.abs(ChronoUnit.YEARS.between(start, end));
-    return years + " " + pluralize(years, "год", "года", "лет");
+    return years + " " + pluralize(years, "year");
   }
+
+  // ============================================================
+  // 5. ADDITIONAL FUNCTIONALITY
+  // ============================================================
 
   @Tool(description = "The complete difference is in the form of text: \"X year Y month Z days\"."
       + " Always returns a positive result (modulo)")
@@ -140,32 +147,23 @@ public class DateTimeTools {
 
     if (p.getYears() > 0) {
       sb.append(p.getYears()).append(' ')
-          .append(pluralize(p.getYears(), "год", "года", "лет")).append(' ');
+          .append(pluralize(p.getYears(), "year")).append(' ');
     }
     if (p.getMonths() > 0) {
       sb.append(p.getMonths()).append(' ')
-          .append(pluralize(p.getMonths(), "месяц", "месяца", "месяцев")).append(' ');
+          .append(pluralize(p.getMonths(), "month")).append(' ');
     }
     if (p.getDays() > 0 || sb.isEmpty()) {
       sb.append(p.getDays()).append(' ')
-          .append(pluralize(p.getDays(), "день", "дня", "дней"));
+          .append(pluralize(p.getDays(), "day"));
     }
 
     return sb.toString().trim();
   }
 
-  // ============================================================
-  // 5. ДОПОЛНИТЕЛЬНЫЙ ФУНКЦИОНАЛ
-  // ============================================================
-
   @Tool(description = "Day of the week date text: \"Friday\"")
   public String dayOfWeekText(@ToolParam(description = "Date") LocalDate date) {
-    return date.getDayOfWeek().getDisplayName(TextStyle.FULL, RU);
-  }
-
-  @Tool(description = "Date month with text: \"December\"")
-  public String monthText(@ToolParam(description = "Date") LocalDate date) {
-    return date.getMonth().getDisplayName(TextStyle.FULL, RU);
+    return date.getDayOfWeek().getDisplayName(TextStyle.FULL, Locale.ENGLISH);
   }
 
   @Tool(description = "Full date text: \"Friday, December 17, 2026\"")
@@ -190,38 +188,28 @@ public class DateTimeTools {
     return dow == DayOfWeek.SATURDAY || dow == DayOfWeek.SUNDAY;
   }
 
+  @Tool(description = "Date month with text: \"December\"")
+  public String monthText(@ToolParam(description = "Date") LocalDate date) {
+    return date.getMonth().getDisplayName(TextStyle.FULL, Locale.ENGLISH);
+  }
+
   @Tool(description = "Day type with text: \"weekend\" / \"working day\"")
   public String dayTypeText(@ToolParam(description = "Date") LocalDate date) {
-    return isWeekend(date) ? "выходной" : "рабочий день";
+    return isWeekend(date) ? "weekend" : "working day";
   }
 
   @Tool(description = "Time of day text by datetime")
-  public static String timeOfDayText(@ToolParam(description = "DateTime") LocalDateTime dateTime) {
+  public String timeOfDayText(@ToolParam(description = "DateTime") LocalDateTime dateTime) {
     int hour = dateTime.getHour();
     if (hour >= 5 && hour < 12) {
-      return "утро";
+      return "morning";
     }
     if (hour >= 12 && hour < 17) {
-      return "день";
+      return "day";
     }
     if (hour >= 17 && hour < 22) {
-      return "вечер";
+      return "evening";
     }
-    return "ночь";
-  }
-  
-  private static String pluralize(long number, String one, String few, String many) {
-    long n = Math.abs(number) % 100;
-    if (n >= 11 && n <= 19) {
-      return many;
-    }
-    long n1 = n % 10;
-    if (n1 == 1) {
-      return one;
-    }
-    if (n1 >= 2 && n1 <= 4) {
-      return few;
-    }
-    return many;
+    return "night";
   }
 }

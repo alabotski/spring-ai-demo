@@ -56,7 +56,7 @@ public class AvailableToolsLoggingAdvisor implements BaseAdvisor {
   }
 
   @Override
-  public @NonNull ChatClientRequest before(ChatClientRequest request, AdvisorChain chain) {
+  public @NonNull ChatClientRequest before(ChatClientRequest request, @NonNull AdvisorChain chain) {
     List<String> toolNames = List.of();
     if (request.prompt().getOptions() instanceof ToolCallingChatOptions options && options.getToolCallbacks() != null) {
       toolNames = options.getToolCallbacks()
@@ -72,14 +72,14 @@ public class AvailableToolsLoggingAdvisor implements BaseAdvisor {
     var last = request.prompt().getLastUserOrToolResponseMessage();
     if (last instanceof ToolResponseMessage toolResponse) {
       toolResponse.getResponses()
-          .forEach(r -> log.info("tool result [{}]: {}}", r.name(), truncate(r.responseData(), 260)));
+          .forEach(r -> log.info("tool result [{}]: {}", r.name(), truncate(r.responseData(), 260)));
     }
 
     return request;
   }
 
   @Override
-  public @NonNull ChatClientResponse after(ChatClientResponse response, AdvisorChain chain) {
+  public @NonNull ChatClientResponse after(ChatClientResponse response, @NonNull AdvisorChain chain) {
     var chatResponse = response.chatResponse();
     if (chatResponse == null) {
       return response;
@@ -90,7 +90,7 @@ public class AvailableToolsLoggingAdvisor implements BaseAdvisor {
         .map(Generation::getOutput)
         .filter(message -> !message.getToolCalls().isEmpty())
         .flatMap(message -> message.getToolCalls().stream())
-        .forEach(toolCall -> log.info("model -> calls {}({})", toolCall.name(), truncate(toolCall.arguments(), 160)));
+        .forEach(toolCall -> log.info("model -> calls {} ({})", toolCall.name(), truncate(toolCall.arguments(), 160)));
 
     return response;
   }
