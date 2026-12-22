@@ -50,6 +50,14 @@ public class AvailableToolsLoggingAdvisor implements BaseAdvisor {
     this.order = order;
   }
 
+  private static String truncate(@Nullable String text, int max) {
+    if (text == null) {
+      return "";
+    }
+
+    return text.length() <= max ? text : text.substring(0, max) + "…";
+  }
+
   @Override
   public int getOrder() {
     return this.order;
@@ -93,14 +101,6 @@ public class AvailableToolsLoggingAdvisor implements BaseAdvisor {
         .forEach(toolCall -> log.info("model -> calls {} ({})", toolCall.name(), truncate(toolCall.arguments(), 160)));
 
     return response;
-  }
-
-  private static String truncate(@Nullable String text, int max) {
-    if (text == null) {
-      return "";
-    }
-
-    return text.length() <= max ? text : text.substring(0, max) + "…";
   }
 
 }

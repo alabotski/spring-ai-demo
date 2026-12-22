@@ -61,7 +61,8 @@ Client (port 8080):
 
 **Mandatory rules for tests:**
 
-1. **Use AssertJ for all assertions** — never use JUnit's `assertEquals`, `assertTrue`, etc. Always use AssertJ's `assertThat` and its fluent API.
+1. **Use AssertJ for all assertions** — never use JUnit's `assertEquals`, `assertTrue`, etc. Always use AssertJ's `assertThat` and its
+   fluent API.
 2. **Write tests for every code change** — any change to the code must be accompanied by corresponding tests.
 
 Run `./gradlew clean check` after changes to ensure all tests pass.

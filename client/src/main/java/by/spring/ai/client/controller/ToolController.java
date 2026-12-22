@@ -6,9 +6,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import by.spring.ai.client.controller.request.ChatRq;
 import by.spring.ai.client.controller.request.ToolRq;
-import by.spring.ai.client.controller.response.ChatRs;
 import by.spring.ai.client.controller.response.ToolRs;
 import by.spring.ai.client.service.ToolService;
 import jakarta.validation.Valid;

@@ -7,7 +7,7 @@ version = "0.0.1-SNAPSHOT"
 description = "Client application"
 
 dependencies {
-    implementation(libs.spring.boot.starter.web)
+    implementation(libs.spring.boot.starter.webmvc)
     implementation(libs.spring.boot.starter.validation)
     implementation(libs.spring.boot.starter.aspectj)
     implementation(libs.spring.ai.starter.model.openai)

@@ -31,13 +31,13 @@ Runs the full verification, commits the changes with a concise message, pushes t
    `$ARGUMENTS` (if not empty) may contain hints about the commit message — treat them as a supplement, not a replacement for the diff.
 
 3. **Ensure we are on a feature branch** (never commit directly to `main`):
-   - If the current branch is `main` — create a new branch, e.g. `git checkout -b <feature-branch>`.
-   - Derive the branch name from the changes (short, kebab-case).
+    - If the current branch is `main` — create a new branch, e.g. `git checkout -b <feature-branch>`.
+    - Derive the branch name from the changes (short, kebab-case).
 
 4. **Create the commit:**
-   - Stage the changes: `git add -A` (or stage selectively if the user asks).
-   - Write a short, imperative commit message (no prefixes, per `CLAUDE.md`): e.g. `Add support prompt & question`.
-   - Commit: `git commit -m "<message>"`.
+    - Stage the changes: `git add -A` (or stage selectively if the user asks).
+    - Write a short, imperative commit message (no prefixes, per `CLAUDE.md`): e.g. `Add support prompt & question`.
+    - Commit: `git commit -m "<message>"`.
 
 5. **Push the branch:**
 

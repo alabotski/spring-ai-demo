@@ -15,7 +15,7 @@ A Gradle project of three independent modules (versions live in `gradle/libs.ver
 | Module   | Description                            | Port |
 |----------|----------------------------------------|------|
 | `client` | Spring AI application (main API)       | 8080 |
-| `server` | Server Spring Boot application        | 8081 |
+| `server` | Server Spring Boot application         | 8081 |
 | `auth`   | Spring Boot authentication application | 9090 |
 
 ## Stack
@@ -33,11 +33,11 @@ A Gradle project of three independent modules (versions live in `gradle/libs.ver
    cp secret.env.tmp secret.env
    ```
 
-   | Variable              | Value                                                                      |
-   |-----------------------|----------------------------------------------------------------------------|
-   | `OPENAI_API_KEY`      | your provider's key (e.g. OpenRouter)                                      |
-   | `OPENAI_BASE_URL`     | base URL of the API-compatible provider (e.g. `https://openrouter.ai/api`) |
-   | `OPENAI_RESPONSES_MODEL` | provider model identifier                                              |
+   | Variable                 | Value                                                                      |
+   |--------------------------|----------------------------------------------------------------------------|
+   | `OPENAI_API_KEY`         | your provider's key (e.g. OpenRouter)                                      |
+   | `OPENAI_BASE_URL`        | base URL of the API-compatible provider (e.g. `https://openrouter.ai/api`) |
+   | `OPENAI_RESPONSES_MODEL` | provider model identifier                                                  |
 
 2. Start the modules you need:
 
