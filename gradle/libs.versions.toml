@@ -4,10 +4,10 @@ springAi = "2.1.1"
 dependencyManagement = "1.1.7"
 freefairLombok = "9.8.3"
 mcpAuthorizationServer = "0.1.15"
-postgresql = "42.7.14"
+postgresql = "42.7.15"
 flywayDatabasePostgresql = "12.11.0"
 testcontainers = "2.0.5"
-testcontainersKeycloak = "3.4.0"
+testcontainersKeycloak = "4.4.1"
 
 [libraries]
 spring-boot-starter-webmvc = { module = "org.springframework.boot:spring-boot-starter-webmvc", version.ref = "springBoot" }

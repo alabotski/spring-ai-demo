@@ -8,25 +8,26 @@ import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.mcp.SyncMcpToolCallbackProvider;
 import org.springframework.ai.session.advisor.SessionAdvisors;
 import org.springframework.ai.session.tool.SessionRecallTools;
-import org.springframework.ai.tool.ToolCallback;
 import org.springframework.stereotype.Service;
 
 import by.spring.ai.client.advisor.TokenCounterAdvisor;
 import by.spring.ai.client.aspect.McpLog;
+import io.modelcontextprotocol.modern.McpSchema.ListToolsResult;
+import io.modelcontextprotocol.modern.client.McpSyncClient;
+import io.modelcontextprotocol.modern.client.McpSyncClient.ListToolsSpec;
 
 @Service
 public class McpService {
 
   private final ChatClient chatClient;
-
-  //@Autowired
-  //private McpSyncClient mcpSyncClient;
+  private final List<McpSyncClient> mcpSyncClients;
 
   public McpService(ChatClient.Builder builder, TokenCounterAdvisor tokenCounterAdvisor,
-                    SyncMcpToolCallbackProvider syncMcpToolCallbackProvider) {
+                    SyncMcpToolCallbackProvider syncMcpToolCallbackProvider, List<McpSyncClient> mcpSyncClients) {
     chatClient = builder.defaultAdvisors(tokenCounterAdvisor)
         .defaultTools(syncMcpToolCallbackProvider)
         .build();
+    this.mcpSyncClients = mcpSyncClients;
   }
 
   @McpLog
@@ -44,8 +45,17 @@ public class McpService {
     //.entity(McpRs.class);
   }
 
-  public List<ToolCallback> mcpList() {
-    return null;
-    //return McpToolUtils.getToolCallbacksFromSyncClients(mcpSyncClient);
+  public List<String> mcpList() {
+    return mcpSyncClients.stream()
+        .map(McpSyncClient::listTools)
+        .map(ListToolsSpec::list)
+        .map(ListToolsResult::tools)
+        .flatMap(List::stream)
+        .map(tool -> new StringBuilder()
+            .append("Name: ").append(tool.name())
+            .append("Description: ").append(tool.description())
+            .append("Input Schema: ").append(tool.inputSchema())
+            .toString())
+        .toList();
   }
 }

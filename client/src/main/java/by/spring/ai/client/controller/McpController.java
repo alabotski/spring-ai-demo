@@ -2,7 +2,6 @@ package by.spring.ai.client.controller;
 
 import java.util.List;
 
-import org.springframework.ai.tool.ToolCallback;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -25,7 +24,7 @@ public class McpController {
   }
 
   @GetMapping("/list")
-  public List<ToolCallback> mcpList() {
+  public List<String> mcpList() {
     return service.mcpList();
   }
 }
