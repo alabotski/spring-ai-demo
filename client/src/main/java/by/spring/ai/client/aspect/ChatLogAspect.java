@@ -16,14 +16,14 @@ public class ChatLogAspect {
 
   private final static String NOT_FOUND_ERROR = "not_found";
 
-  @Before("@annotation(by.spring.ai.client.aspect.ChatLog)")
+  @Before("@annotation(ChatLog)")
   public void logMethod(JoinPoint joinPoint) {
     var logger = LoggerFactory.getLogger(joinPoint.getSignature().getDeclaringType());
     Arrays.stream(joinPoint.getArgs())
         .filter(object -> ChatRq.class.isAssignableFrom(object.getClass()))
         .map(ChatRq.class::cast)
         .findFirst()
-        .ifPresentOrElse(rq -> logger.info("Отправка запроса systemText: \"{}\", userText: \"{}\"", rq.prompt(), rq.question()),
+        .ifPresentOrElse(rq -> logger.info("Sending request systemText: \"{}\", userText: \"{}\"", rq.prompt(), rq.question()),
             () -> logger.info(NOT_FOUND_ERROR));
   }
 }

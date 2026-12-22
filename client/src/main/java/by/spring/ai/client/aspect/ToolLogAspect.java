@@ -23,7 +23,7 @@ public class ToolLogAspect {
         .filter(object -> ToolRq.class.isAssignableFrom(object.getClass()))
         .map(ToolRq.class::cast)
         .findFirst()
-        .ifPresentOrElse(rq -> logger.info("Отправка запроса userText: \"{}\"", rq.question()),
+        .ifPresentOrElse(rq -> logger.info("Sending request userText: \"{}\"", rq.question()),
             () -> logger.info(NOT_FOUND_ERROR));
   }
 }
