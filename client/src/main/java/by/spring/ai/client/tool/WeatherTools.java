@@ -25,15 +25,6 @@ public class WeatherTools {
         .build();
   }
 
-  @JsonIgnoreProperties(ignoreUnknown = true)
-  public record Points(@JsonProperty("properties") Props properties) {
-
-    @JsonIgnoreProperties(ignoreUnknown = true)
-    public record Props(@JsonProperty("forecast") String forecast) {
-
-    }
-  }
-
   /**
    * Get alerts for a specific area
    *
@@ -55,22 +46,6 @@ public class WeatherTools {
                 """, f.properties().event(), f.properties().areaDesc(), f.properties().severity(), f.properties().description(),
             f.properties().instruction()))
         .collect(Collectors.joining("\n"));
-  }
-
-  @JsonIgnoreProperties(ignoreUnknown = true)
-  public record Alert(@JsonProperty("features") List<Feature> features) {
-
-    @JsonIgnoreProperties(ignoreUnknown = true)
-    public record Feature(@JsonProperty("properties") Properties properties) {
-
-    }
-
-    @JsonIgnoreProperties(ignoreUnknown = true)
-    public record Properties(@JsonProperty("event") String event, @JsonProperty("areaDesc") String areaDesc,
-                             @JsonProperty("severity") String severity, @JsonProperty("description") String description,
-                             @JsonProperty("instruction") String instruction) {
-
-    }
   }
 
   /**
@@ -103,6 +78,31 @@ public class WeatherTools {
             Forecast: %s
             """, p.name(), p.temperature(), p.temperatureUnit(), p.windSpeed(), p.windDirection(), p.detailedForecast()))
         .collect(Collectors.joining());
+  }
+
+  @JsonIgnoreProperties(ignoreUnknown = true)
+  public record Points(@JsonProperty("properties") Props properties) {
+
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    public record Props(@JsonProperty("forecast") String forecast) {
+
+    }
+  }
+
+  @JsonIgnoreProperties(ignoreUnknown = true)
+  public record Alert(@JsonProperty("features") List<Feature> features) {
+
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    public record Feature(@JsonProperty("properties") Properties properties) {
+
+    }
+
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    public record Properties(@JsonProperty("event") String event, @JsonProperty("areaDesc") String areaDesc,
+                             @JsonProperty("severity") String severity, @JsonProperty("description") String description,
+                             @JsonProperty("instruction") String instruction) {
+
+    }
   }
 
   @JsonIgnoreProperties(ignoreUnknown = true)

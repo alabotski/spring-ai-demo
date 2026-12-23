@@ -2,5 +2,17 @@ server:
   port: 9090
 
 spring:
+  config:
+    # secret.env lives in the project root; bootRun/IDE run from the module directory
+    import: optional:file:secret.env[.properties]
   application:
     name: spring-ai-auth
+  threads:
+    virtual:
+      enabled: true
+  datasource:
+    connection-fetch: lazy
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+

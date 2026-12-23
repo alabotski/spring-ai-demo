@@ -25,7 +25,7 @@ from `gradle/libs.versions.toml`. Build logic lives in `buildSrc` (convention pl
 ## Commands
 
 - Build all modules: `./gradlew build`; single module: `./gradlew :client:build`
-- Tests: `./gradlew test` (all modules); single module: `./gradlew :client:test`; integration tests: `./gradlew :client:integrationTest`;
+- Tests: `./gradlew test` (all modules); single module: `./gradlew :client:test`;
   single test: `./gradlew :client:test --tests "by.spring.ai.client.service.ChatServiceTest"`
 - Run locally: `cp secret.env.tmp secret.env`, fill in the variables, then `./gradlew :client:bootRun` (port 8080); server —
   `./gradlew :server:bootRun` (8081), auth — `./gradlew :auth:bootRun` (9090)
@@ -49,6 +49,10 @@ Client (port 8080):
   `prompt` is optional.
 - `POST /tools/date`, `POST /tools/weather`: body `{"question": "<user question>"}` → `{"answer": ["..."]}`. `question` is `@NotNull`.
   Tool calling: the model decides which tools to invoke (date/time, weather via NWS API).
+- `GET /mcp?coffee=<question>`: returns the model's answer as a plain text string.
+- `POST /mcp`: body `{"prompt": "<system prompt, optional>", "question": "<user question>"}` → `{"answer": ["..."]}`. `question` is
+  `@NotNull`; `prompt` is optional.
+- `GET /mcp/list`: returns a list of available MCP tools with their descriptions and input schemas.
 
 ## Code
 
@@ -61,7 +65,8 @@ Client (port 8080):
 
 **Mandatory rules for tests:**
 
-1. **Use AssertJ for all assertions** — never use JUnit's `assertEquals`, `assertTrue`, etc. Always use AssertJ's `assertThat` and its fluent API.
+1. **Use AssertJ for all assertions** — never use JUnit's `assertEquals`, `assertTrue`, etc. Always use AssertJ's `assertThat` and its
+   fluent API.
 2. **Write tests for every code change** — any change to the code must be accompanied by corresponding tests.
 
 Run `./gradlew clean check` after changes to ensure all tests pass.
