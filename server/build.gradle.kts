@@ -15,7 +15,7 @@ dependencies {
     testImplementation(libs.testcontainers.keycloak)
     testImplementation(libs.testcontainers.junit.jupiter)
 
-    testImplementation(libs.spring.boot.starter.security.oauth2.resource.server.test)
+//    testImplementation(libs.spring.boot.starter.security.oauth2.resource.server.test)
 }
 
 dependencyManagement {

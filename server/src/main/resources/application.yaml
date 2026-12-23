@@ -2,6 +2,9 @@ server:
   port: 8081
 
 spring:
+  config:
+    # secret.env lives in the project root; bootRun/IDE run from the module directory
+    import: optional:file:secret.env[.properties]
   application:
     name: spring-ai-server
   ai:
@@ -10,7 +13,6 @@ spring:
         protocol: stateless
         name: spring-ai-server
         version: 1.0.0
-#        stdio: true
 #  security:
 #    oauth2:
 #      resourceserver:

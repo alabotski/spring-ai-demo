@@ -18,8 +18,11 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.client.ChatClient.AdvisorSpec;
 import org.springframework.ai.mcp.SyncMcpToolCallbackProvider;
+import org.springframework.ai.mcp.modern.client.SyncModernMcpConnection;
 
 import by.spring.ai.client.advisor.TokenCounterAdvisor;
+import by.spring.ai.client.controller.request.McpRq;
+import by.spring.ai.client.controller.response.McpRs;
 import io.modelcontextprotocol.modern.McpSchema;
 import io.modelcontextprotocol.modern.client.McpSyncClient;
 
@@ -45,6 +48,9 @@ class McpServiceTest {
   private SyncMcpToolCallbackProvider syncMcpToolCallbackProvider;
 
   @Mock
+  private SyncModernMcpConnection connection;
+
+  @Mock
   private McpSyncClient mcpSyncClient;
 
   @Mock
@@ -57,7 +63,7 @@ class McpServiceTest {
     when(builder.defaultAdvisors(tokenCounterAdvisor)).thenReturn(builder);
     when(builder.defaultTools(syncMcpToolCallbackProvider)).thenReturn(builder);
     when(builder.build()).thenReturn(chatClient);
-    service = new McpService(builder, tokenCounterAdvisor, syncMcpToolCallbackProvider, List.of(mcpSyncClient));
+    service = new McpService(builder, tokenCounterAdvisor, syncMcpToolCallbackProvider, List.of(connection));
   }
 
   @Test
@@ -69,7 +75,7 @@ class McpServiceTest {
     when(requestSpec.call()).thenReturn(callResponseSpec);
     when(callResponseSpec.content()).thenReturn("model answer");
 
-    var response = service.mcp("user question");
+    var response = service.coffee("user question");
 
     assertThat(response).isEqualTo("model answer");
     verify(builder).defaultAdvisors(tokenCounterAdvisor);
@@ -79,7 +85,27 @@ class McpServiceTest {
   }
 
   @Test
+  void sendRequestToMcpWithDto() {
+    var rq = new McpRq("sys prompt", "user question");
+    when(chatClient.prompt()).thenReturn(requestSpec);
+    when(requestSpec.advisors(ArgumentMatchers.<Consumer<AdvisorSpec>>any())).thenReturn(requestSpec);
+    when(requestSpec.toolContext(anyMap())).thenReturn(requestSpec);
+    when(requestSpec.system("sys prompt")).thenReturn(requestSpec);
+    when(requestSpec.user("user question")).thenReturn(requestSpec);
+    when(requestSpec.call()).thenReturn(callResponseSpec);
+    when(callResponseSpec.entity(McpRs.class)).thenReturn(new McpRs(List.of("model answer")));
+
+    var response = service.coffee(rq);
+
+    assertThat(response.answer()).containsExactly("model answer");
+    verify(requestSpec).system("sys prompt");
+    verify(requestSpec).user("user question");
+    verify(callResponseSpec).entity(McpRs.class);
+  }
+
+  @Test
   void returnsFormattedToolList() {
+    when(connection.client()).thenReturn(mcpSyncClient);
     when(mcpSyncClient.listTools()).thenReturn(listToolsSpec);
     when(listToolsSpec.list()).thenReturn(new McpSchema.ListToolsResult(
         List.of(new McpSchema.Tool("testTool", null, "Test tool", Map.of("type", "object"), null, null, null, null)),

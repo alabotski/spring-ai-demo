@@ -26,6 +26,21 @@ Gradle-проект из трёх независимых модулей (вер�
 - Spring AI 2.1.0 (`spring-ai-starter-model-openai`, tool-search advisor, vector store, session advisor, transformers)
 - Gradle (wrapper), Lombok, AspectJ
 
+## Авторизация
+
+Модуль `auth` (порт 9090) — это Spring Authorization Server: он выдаёт токены OAuth2/OIDC и хранит учётные данные пользователей в
+PostgreSQL (через JDBC, `JdbcUserDetailsManager`).
+
+В миграции `auth/src/main/resources/db/migration/V0__users.sql` заранее заведены два пользователя:
+
+| Логин    | Пароль |
+|----------|--------|
+| `admin`  | `pw`   |
+| `user`   | `pw`   |
+
+Однако авторизация сейчас **выключена**: конфигурация OAuth2 resource server в модуле `server` и зависимости безопасности в модуле `client`
+закомментированы, поэтому все эндпоинты открыты.
+
 ## Быстрый старт
 
 1. Создайте локальный файл ключей из шаблона и заполните три переменные (дефолтов в конфиге нет — все обязательны):
@@ -102,12 +117,56 @@ curl -X POST http://localhost:8080/chat \
 предупреждения через NWS API). Tool-search advisor сужает каталог инструментов до релевантных для каждого запроса, а память сессии
 сохраняет контекст диалога.
 
-Пример:
+Примеры:
 
 ```bash
 curl -X POST http://localhost:8080/tools/date \
   -H 'Content-Type: application/json' \
   -d '{"question": "Какое сегодня число?"}'
+
+curl -X POST http://localhost:8080/tools/weather \
+  -H 'Content-Type: application/json' \
+  -d '{"question": "Какая погода в Лондоне?"}'
+```
+
+### MCP — `GET http://localhost:8080/mcp`, `POST /mcp` и `GET /mcp/list`
+
+Эндпоинты `/mcp/*` дают доступ к модели через Model Context Protocol (MCP):
+
+- **`GET /mcp?coffee=<вопрос>`** — отправляет вопрос модели и возвращает ответ в виде обычной текстовой строки.
+- **`POST /mcp`** — отправляет вопрос с необязательным системным промптом и возвращает структурированный JSON-ответ.
+- **`GET /mcp/list`** — возвращает список доступных MCP-инструментов с их описаниями и схемами входных данных.
+
+Тело запроса для `POST /mcp`:
+
+```json
+{
+  "prompt": "<системный промпт, необязательно>",
+  "question": "<вопрос пользователя, обязателен>"
+}
+```
+
+Ответ:
+
+```json
+{
+  "answer": ["<ответ модели>"]
+}
+```
+
+Примеры:
+
+```bash
+# GET с параметром запроса — возвращает обычный текст
+curl "http://localhost:8080/mcp?coffee=Как%20тебя%20звать%3F"
+
+# POST с JSON-телом — возвращает структурированный JSON
+curl -X POST http://localhost:8080/mcp \
+  -H 'Content-Type: application/json' \
+  -d '{"prompt": "Отвечай кратко.", "question": "Привет!"}'
+
+# Список доступных MCP-инструментов
+curl http://localhost:8080/mcp/list
 ```
 
 ## Docker
@@ -123,7 +182,6 @@ Compose собирает приложение и запускает его в к
 ```bash
 ./gradlew test                     # все модули
 ./gradlew :client:test             # только юнит-тесты client
-./gradlew :client:integrationTest # только интеграционные тесты client
 ```
 
 Тесты не делают сетевых вызовов: юнит-тесты мокают `ChatClient`, интеграционные тесты (`@WebMvcTest`) проверяют эндпоинты контроллеров

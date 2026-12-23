@@ -25,6 +25,21 @@ A Gradle project of three independent modules (versions live in `gradle/libs.ver
 - Spring AI 2.1.0 (`spring-ai-starter-model-openai`, tool-search advisor, vector store, session advisor, transformers)
 - Gradle (wrapper), Lombok, AspectJ
 
+## Authentication
+
+The `auth` module (port 9090) is a Spring Authorization Server: it issues OAuth2/OIDC tokens and stores user credentials in PostgreSQL
+(via JDBC, `JdbcUserDetailsManager`).
+
+Two users are pre-configured in the migration `auth/src/main/resources/db/migration/V0__users.sql`:
+
+| Username | Password |
+|----------|----------|
+| `admin`  | `pw`     |
+| `user`   | `pw`     |
+
+However, authentication is currently **disabled**: the OAuth2 resource server configuration in the `server` module and the security
+dependencies in the `client` module are commented out, so all endpoints are open.
+
 ## Quick start
 
 1. Create a local secrets file from the template and fill in the three variables (there are no defaults in the config — all are required):
@@ -101,12 +116,56 @@ The `/tools/*` endpoints expose tool calling: the model decides which tools to i
 and alerts via the NWS API). A tool-search advisor narrows the tool catalog to the tools relevant to each request, and session memory
 keeps the conversation context.
 
-Example:
+Examples:
 
 ```bash
 curl -X POST http://localhost:8080/tools/date \
   -H 'Content-Type: application/json' \
   -d '{"question": "What day is it today?"}'
+
+curl -X POST http://localhost:8080/tools/weather \
+  -H 'Content-Type: application/json' \
+  -d '{"question": "What is the weather in London?"}'
+```
+
+### MCP — `GET http://localhost:8080/mcp`, `POST /mcp` and `GET /mcp/list`
+
+The `/mcp/*` endpoints expose the model via the Model Context Protocol (MCP):
+
+- **`GET /mcp?coffee=<question>`** — sends a question to the model and returns the answer as a plain text string.
+- **`POST /mcp`** — sends a question with an optional system prompt and returns a structured JSON response.
+- **`GET /mcp/list`** — returns a list of available MCP tools with their descriptions and input schemas.
+
+Request body for `POST /mcp`:
+
+```json
+{
+  "prompt": "<system prompt, optional>",
+  "question": "<user question, required>"
+}
+```
+
+Response:
+
+```json
+{
+  "answer": ["<model answer>"]
+}
+```
+
+Examples:
+
+```bash
+# GET with query parameter — returns plain text
+curl "http://localhost:8080/mcp?coffee=What%20is%20your%20name%3F"
+
+# POST with JSON body — returns structured JSON
+curl -X POST http://localhost:8080/mcp \
+  -H 'Content-Type: application/json' \
+  -d '{"prompt": "Answer briefly.", "question": "Hello!"}'
+
+# List available MCP tools
+curl http://localhost:8080/mcp/list
 ```
 
 ## Docker
@@ -122,7 +181,6 @@ Compose builds the application and runs it in a container; the service takes its
 ```bash
 ./gradlew test                     # all modules
 ./gradlew :client:test             # client unit tests only
-./gradlew :client:integrationTest # client integration tests only
 ```
 
 The tests make no network calls: unit tests mock `ChatClient`, and integration tests (`@WebMvcTest`) hit the controller endpoints with a

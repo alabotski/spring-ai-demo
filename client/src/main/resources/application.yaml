@@ -32,13 +32,11 @@ spring:
             spring-ai-server:
               url: http://localhost:8081
               protocol: MODERN
-  #        initialized: true
-  #        enabled: true
-  #        type: sync
-  #        authorization:
-#          dynamic-client-registration:
-#            enabled: true
-#            allow-loopback-addresses: true
+        initialized: false
+        authorization:
+          dynamic-client-registration:
+            enabled: true
+            allow-loopback-addresses: true
 
 logging:
   level:
