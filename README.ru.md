@@ -13,17 +13,17 @@ LLM-провайдеру (через `ChatClient` с системным пром
 
 Gradle-проект из трёх независимых модулей (версии — в `gradle/libs.versions.toml`):
 
-| Модуль   | Описание                              | Порт |
-|----------|---------------------------------------|------|
-| `client` | Spring AI-приложение (основное API)   | 8080 |
-| `server` | Серверное Spring Boot-приложение      | 8081 |
-| `auth`   | Spring Boot-приложение аутентификации | 9090 |
+| Модуль   | Описание                                         | Порт |
+|----------|--------------------------------------------------|------|
+| `client` | Spring AI-приложение (основное API, MCP-клиент) | 8080 |
+| `server` | MCP-сервер (инструменты кофейни по MCP)         | 8081 |
+| `auth`   | Spring Authorization Server (OAuth2/OIDC)        | 9090 |
 
 ## Стек
 
 - Java 25 (Gradle toolchain)
-- Spring Boot 4.2.0
-- Spring AI 2.1.0 (`spring-ai-starter-model-openai`, tool-search advisor, vector store, session advisor, transformers)
+- Spring Boot 4.2.1
+- Spring AI 2.1.1 (`spring-ai-starter-model-openai`, tool-search advisor, MCP-сервер/клиент, vector store, session advisor, transformers)
 - Gradle (wrapper), Lombok, AspectJ
 
 ## Авторизация
@@ -43,7 +43,7 @@ PostgreSQL (через JDBC, `JdbcUserDetailsManager`).
 
 ## Быстрый старт
 
-1. Создайте локальный файл ключей из шаблона и заполните три переменные (дефолтов в конфиге нет — все обязательны):
+1. Создайте локальный файл ключей из шаблона и заполните переменные (дефолтов в конфиге нет — все обязательны):
 
    ```bash
    cp secret.env.tmp secret.env
@@ -53,7 +53,10 @@ PostgreSQL (через JDBC, `JdbcUserDetailsManager`).
    |--------------------------|------------------------------------------------------------------------------|
    | `OPENAI_API_KEY`         | ключ вашего провайдера (например, OpenRouter)                                |
    | `OPENAI_BASE_URL`        | base URL API-совместимого провайдера (например, `https://openrouter.ai/api`) |
-   | `OPENAI_RESPONSES_MODEL` | идентификатор модели провайдера                                              |
+   | `OPENAI_RESPONSES_MODEL` | идентификатор модели провайдера                                                        |
+   | `DB_URL`                 | JDBC URL для PostgreSQL модуля `auth` (например, `jdbc:postgresql://localhost:5432/postgres`) |
+   | `DB_USERNAME`             | пользователь базы данных для модуля `auth`                                              |
+   | `DB_PASSWORD`             | пароль базы данных для модуля `auth`                                                     |
 
 2. Запустите нужные модули:
 
@@ -176,6 +179,12 @@ docker compose up --build
 ```
 
 Compose собирает приложение и запускает его в контейнере; сервис берёт переменные из локального `secret.env` (через `env_file`).
+
+Модулю `auth` нужен PostgreSQL. Запустите его отдельно с помощью compose-файла в `docker/`:
+
+```bash
+docker compose -f docker/docker-compose.yaml up -d
+```
 
 ## Тесты
 
