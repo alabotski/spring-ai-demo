@@ -12,17 +12,17 @@ session memory) and returns the model's answer.
 
 A Gradle project of three independent modules (versions live in `gradle/libs.versions.toml`):
 
-| Module   | Description                            | Port |
-|----------|----------------------------------------|------|
-| `client` | Spring AI application (main API)       | 8080 |
-| `server` | Server Spring Boot application         | 8081 |
-| `auth`   | Spring Boot authentication application | 9090 |
+| Module   | Description                                          | Port |
+|----------|------------------------------------------------------|------|
+| `client` | Spring AI application (main API, MCP client)        | 8080 |
+| `server` | MCP server (coffee shop tools over MCP)              | 8081 |
+| `auth`   | Spring Authorization Server (OAuth2/OIDC)            | 9090 |
 
 ## Stack
 
 - Java 25 (Gradle toolchain)
-- Spring Boot 4.2.0
-- Spring AI 2.1.0 (`spring-ai-starter-model-openai`, tool-search advisor, vector store, session advisor, transformers)
+- Spring Boot 4.2.1
+- Spring AI 2.1.1 (`spring-ai-starter-model-openai`, tool-search advisor, MCP server/client, vector store, session advisor, transformers)
 - Gradle (wrapper), Lombok, AspectJ
 
 ## Authentication
@@ -42,17 +42,20 @@ dependencies in the `client` module are commented out, so all endpoints are open
 
 ## Quick start
 
-1. Create a local secrets file from the template and fill in the three variables (there are no defaults in the config — all are required):
+1. Create a local secrets file from the template and fill in the variables (there are no defaults in the config — all are required):
 
    ```bash
    cp secret.env.tmp secret.env
    ```
 
-   | Variable                 | Value                                                                      |
-   |--------------------------|----------------------------------------------------------------------------|
-   | `OPENAI_API_KEY`         | your provider's key (e.g. OpenRouter)                                      |
-   | `OPENAI_BASE_URL`        | base URL of the API-compatible provider (e.g. `https://openrouter.ai/api`) |
-   | `OPENAI_RESPONSES_MODEL` | provider model identifier                                                  |
+   | Variable                 | Value                                                                             |
+   |--------------------------|-----------------------------------------------------------------------------------|
+   | `OPENAI_API_KEY`         | your provider's key (e.g. OpenRouter)                                              |
+   | `OPENAI_BASE_URL`        | base URL of the API-compatible provider (e.g. `https://openrouter.ai/api`)       |
+   | `OPENAI_RESPONSES_MODEL` | provider model identifier                                                         |
+   | `DB_URL`                 | JDBC URL for the `auth` module's PostgreSQL (e.g. `jdbc:postgresql://localhost:5432/postgres`) |
+   | `DB_USERNAME`             | database user for the `auth` module                                               |
+   | `DB_PASSWORD`             | database password for the `auth` module                                            |
 
 2. Start the modules you need:
 
@@ -175,6 +178,12 @@ docker compose up --build
 ```
 
 Compose builds the application and runs it in a container; the service takes its variables from the local `secret.env` (via `env_file`).
+
+The `auth` module needs PostgreSQL. Start it separately with the compose file in `docker/`:
+
+```bash
+docker compose -f docker/docker-compose.yaml up -d
+```
 
 ## Tests
 

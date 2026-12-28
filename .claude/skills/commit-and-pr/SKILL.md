@@ -13,7 +13,7 @@ Runs the full verification, commits the changes with a concise message, pushes t
 1. **Verify the build and tests** — run:
 
    ```bash
-   ./gradlew clean build check
+   ./gradlew clean build test
    ```
 
    If the command fails — STOP. Report the failure to the user and do not commit, push, or open a PR.

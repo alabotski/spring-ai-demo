@@ -9,8 +9,8 @@ exception is `README.ru.md`, which is deliberately Russian (see "README: two ver
 
 ## Stack
 
-Java 25 (Gradle toolchain), Spring Boot 4.2.0, Spring AI 2.1.0 (`spring-ai-starter-model-openai`, tool-search advisor, vector store,
-session advisor, transformers), Gradle (wrapper), Lombok (`@Slf4j`, `@RequiredArgsConstructor`, constructor injection), AspectJ.
+Java 25 (Gradle toolchain), Spring Boot 4.2.1, Spring AI 2.1.1 (`spring-ai-starter-model-openai`, tool-search advisor, MCP server/client,
+vector store, session advisor, transformers), Gradle (wrapper), Lombok (`@Slf4j`, `@RequiredArgsConstructor`, constructor injection), AspectJ.
 Request/response DTOs are records. Indentation — 2 spaces.
 
 ## Structure: multi-module Gradle project with three independent modules
@@ -31,15 +31,18 @@ from `gradle/libs.versions.toml`. Build logic lives in `buildSrc` (convention pl
   `./gradlew :server:bootRun` (8081), auth — `./gradlew :auth:bootRun` (9090)
 - Docker: `docker compose up --build` (builds the application and runs it in a container, takes `secret.env` via `env_file`)
 
-## Provider is configured via secret.env, no defaults
+## Configuration is via secret.env, no defaults
 
-The concrete provider and model are not hardcoded — they are set via environment variables from `secret.env` (imported in
-`client/src/main/resources/application.yaml` as `optional:file:secret.env[.properties]`; template — `secret.env.tmp`). All three are
-required, there are no defaults:
+The concrete provider, model and database are not hardcoded — they are set via environment variables from `secret.env` (imported in
+`client/src/main/resources/application.yaml` as `optional:file:secret.env[.properties]`; template — `secret.env.tmp`). There are no
+defaults, all variables are required:
 
 - `OPENAI_API_KEY` — provider key (e.g. an OpenRouter key)
 - `OPENAI_BASE_URL` — base URL of the API-compatible provider (e.g. `https://openrouter.ai/api`)
 - `OPENAI_RESPONSES_MODEL` — provider model identifier
+- `DB_URL` — JDBC URL for the `auth` module's PostgreSQL
+- `DB_USERNAME` — database user for the `auth` module
+- `DB_PASSWORD` — database password for the `auth` module
 
 ## API
 
@@ -69,7 +72,7 @@ Client (port 8080):
    fluent API.
 2. **Write tests for every code change** — any change to the code must be accompanied by corresponding tests.
 
-Run `./gradlew clean check` after changes to ensure all tests pass.
+Run `./gradlew clean test` after changes to ensure all tests pass.
 
 Tests make no network calls: unit tests mock `ChatClient`, integration tests (`@WebMvcTest`) check controller endpoints with a mocked
 service. No real API key is needed — any non-empty value in `secret.env` (or the `OPENAI_API_KEY` environment variable) is enough.
