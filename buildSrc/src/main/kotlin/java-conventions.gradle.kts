@@ -17,6 +17,12 @@ java {
     }
 }
 
+// These are application modules: only the Spring Boot repackaged jar is needed.
+// Disabling the plain jar keeps build/libs/*.jar unambiguous for the Dockerfile COPY.
+tasks.named("jar") {
+    enabled = false
+}
+
 val libs = extensions.getByType(VersionCatalogsExtension::class.java).named("libs")
 
 dependencies {

@@ -67,8 +67,8 @@ public class McpService {
         .map(ListToolsResult::tools)
         .flatMap(List::stream)
         .map(tool -> "Name: " + tool.name()
-            + "Description: " + tool.description()
-            + "Input Schema: " + tool.inputSchema())
+            + " | Description: " + tool.description()
+            + " | Input Schema: " + tool.inputSchema())
         .toList();
   }
 }

@@ -114,6 +114,6 @@ class McpServiceTest {
     var response = service.mcpList();
 
     assertThat(response).containsExactly(
-        "Name: testToolDescription: Test toolInput Schema: {type=object}");
+        "Name: testTool | Description: Test tool | Input Schema: {type=object}");
   }
 }
