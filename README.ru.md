@@ -178,7 +178,7 @@ curl http://localhost:8080/mcp/list
 docker compose up --build
 ```
 
-Compose собирает приложение и запускает его в контейнере; сервис берёт переменные из локального `secret.env` (через `env_file`).
+Compose собирает все три модуля (`auth`, `client`, `server`) и запускает их в контейнерах; каждый сервис берёт переменные из локального `secret.env` (через `env_file`).
 
 Модулю `auth` нужен PostgreSQL. Запустите его отдельно с помощью compose-файла в `docker/`:
 
