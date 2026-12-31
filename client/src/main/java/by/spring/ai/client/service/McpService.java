@@ -12,7 +12,7 @@ import org.springframework.ai.session.tool.SessionRecallTools;
 import org.springframework.stereotype.Service;
 
 import by.spring.ai.client.advisor.TokenCounterAdvisor;
-import by.spring.ai.client.aspect.McpLog;
+import by.spring.ai.client.aspect.RequestLog;
 import by.spring.ai.client.controller.request.McpRq;
 import by.spring.ai.client.controller.response.McpRs;
 import io.modelcontextprotocol.modern.McpSchema.ListToolsResult;
@@ -45,7 +45,7 @@ public class McpService {
         .content();
   }
 
-  @McpLog
+  @RequestLog
   public McpRs coffee(McpRq rq) {
     // TODO: Rework with Spring Security
     var sessionId = UUID.randomUUID().toString();
@@ -67,8 +67,8 @@ public class McpService {
         .map(ListToolsResult::tools)
         .flatMap(List::stream)
         .map(tool -> "Name: " + tool.name()
-            + "Description: " + tool.description()
-            + "Input Schema: " + tool.inputSchema())
+            + " | Description: " + tool.description()
+            + " | Input Schema: " + tool.inputSchema())
         .toList();
   }
 }

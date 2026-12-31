@@ -10,7 +10,7 @@ import org.testcontainers.junit.jupiter.Testcontainers;
 
 import dasniko.testcontainers.keycloak.KeycloakContainer;
 
-@Disabled("Временно отключил для скорости сборки")
+@Disabled("Temporarily disabled for build speed")
 @Testcontainers
 @SpringBootTest
 class ServerApplicationIT {

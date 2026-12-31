@@ -9,7 +9,7 @@ import org.springframework.ai.session.tool.SessionRecallTools;
 import org.springframework.stereotype.Service;
 
 import by.spring.ai.client.advisor.TokenCounterAdvisor;
-import by.spring.ai.client.aspect.ChatLog;
+import by.spring.ai.client.aspect.RequestLog;
 import by.spring.ai.client.controller.request.ChatRq;
 import by.spring.ai.client.controller.response.ChatRs;
 
@@ -23,7 +23,7 @@ public class ChatService {
         .build();
   }
 
-  @ChatLog
+  @RequestLog
   public ChatRs chat(ChatRq rq) {
     // TODO: Rework with Spring Security
     var sessionId = UUID.randomUUID().toString();

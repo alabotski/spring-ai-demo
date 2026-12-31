@@ -32,24 +32,6 @@ public class AvailableToolsLoggingAdvisor implements BaseAdvisor {
    */
   private static final int DEFAULT_ORDER = 1000;
 
-  private final int order;
-
-  /**
-   * Creates an advisor at {@link #DEFAULT_ORDER}, which is guaranteed to run after the tool-search advisor. Prefer this unless you have a
-   * specific ordering need.
-   */
-  public AvailableToolsLoggingAdvisor() {
-    this(DEFAULT_ORDER);
-  }
-
-  /**
-   * Creates an advisor at an explicit chain order. The value must be greater than the tool-search advisor's order (see
-   * {@link #DEFAULT_ORDER}) for this logger to see the trimmed tool set.
-   */
-  public AvailableToolsLoggingAdvisor(int order) {
-    this.order = order;
-  }
-
   private static String truncate(@Nullable String text, int max) {
     if (text == null) {
       return "";
@@ -60,7 +42,7 @@ public class AvailableToolsLoggingAdvisor implements BaseAdvisor {
 
   @Override
   public int getOrder() {
-    return this.order;
+    return DEFAULT_ORDER;
   }
 
   @Override

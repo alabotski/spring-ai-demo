@@ -56,7 +56,7 @@ class McpControllerIT {
 
   @Test
   void returnsToolList() throws Exception {
-    when(service.mcpList()).thenReturn(List.of("Name: testToolDescription: Test toolInput Schema: {}"));
+    when(service.mcpList()).thenReturn(List.of("Name: testTool | Description: Test tool | Input Schema: {}"));
 
     var result = mockMvc.perform(get("/mcp/list"))
         .andReturn();

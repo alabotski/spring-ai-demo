@@ -177,7 +177,13 @@ curl http://localhost:8080/mcp/list
 docker compose up --build
 ```
 
-Compose builds the application and runs it in a container; the service takes its variables from the local `secret.env` (via `env_file`).
+Compose builds all three modules (`auth`, `client`, `server`) and runs them in containers; each service takes its variables from the local `secret.env` (via `env_file`).
+
+The `auth` module needs PostgreSQL. Start it separately with the compose file in `docker/`:
+
+```bash
+docker compose -f docker/docker-compose.yaml up -d
+```
 
 The `auth` module needs PostgreSQL. Start it separately with the compose file in `docker/`:
 

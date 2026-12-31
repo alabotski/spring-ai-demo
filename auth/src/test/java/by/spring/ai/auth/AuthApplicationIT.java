@@ -9,7 +9,7 @@ import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 
-@Disabled("Временно отключил для скорости сборки")
+@Disabled("Temporarily disabled for build speed")
 @Testcontainers
 @SpringBootTest
 class AuthApplicationIT {

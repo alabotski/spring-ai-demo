@@ -29,7 +29,7 @@ from `gradle/libs.versions.toml`. Build logic lives in `buildSrc` (convention pl
   single test: `./gradlew :client:test --tests "by.spring.ai.client.service.ChatServiceTest"`
 - Run locally: `cp secret.env.tmp secret.env`, fill in the variables, then `./gradlew :client:bootRun` (port 8080); server —
   `./gradlew :server:bootRun` (8081), auth — `./gradlew :auth:bootRun` (9090)
-- Docker: `docker compose up --build` (builds the application and runs it in a container, takes `secret.env` via `env_file`)
+- Docker: `docker compose up --build` (builds all three modules and runs them in containers, takes `secret.env` via `env_file`)
 
 ## Configuration is via secret.env, no defaults
 

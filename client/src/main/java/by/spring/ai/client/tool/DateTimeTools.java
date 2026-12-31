@@ -43,68 +43,52 @@ public class DateTimeTools {
         .format(DateTimeFormatter.ISO_LOCAL_DATE);
   }
 
-  // ============================================================
-  // 1. CURRENT day / month / year — as text
-  // ============================================================
-
-  @Tool(description = "Get the yesterday date ")
+  @Tool(description = "Get the yesterday date")
   public String getYesterdayDate() {
     return LocalDate.now()
         .minusDays(1)
         .format(DateTimeFormatter.ISO_LOCAL_DATE);
   }
 
-  @Tool(description = "Get the current day by text")
+  @Tool(description = "Get the current day of the week by text")
   public String currentDayText() {
     return dayOfWeekText(LocalDate.now());
   }
 
-  @Tool(description = "Get the current month by text")
+  @Tool(description = "Get the current month name by text")
   public String currentMonthText() {
     return monthText(LocalDate.now());
   }
-
-  // ============================================================
-  // 2. NEXT day / month / year — as text
-  // ============================================================
 
   @Tool(description = "Get the current year by text")
   public String currentYearText() {
     return String.valueOf(LocalDate.now().getYear());
   }
 
-  @Tool(description = "Get the next day by text")
+  @Tool(description = "Get the next day of the week by text")
   public String nextDayText() {
     return dayOfWeekText(LocalDate.now().plusDays(1));
   }
 
-  @Tool(description = "Get the next month by text")
+  @Tool(description = "Get the next month name by text")
   public String nextMonthText() {
     return monthText(LocalDate.now().plusMonths(1));
   }
-
-  // ============================================================
-  // 3. PREVIOUS day / month / year — as text
-  // ============================================================
 
   @Tool(description = "Get the next year by text")
   public String nextYearText() {
     return String.valueOf(LocalDate.now().plusYears(1).getYear());
   }
 
-  @Tool(description = "Get the previous day by text")
+  @Tool(description = "Get the previous day of the week by text")
   public String previousDayText() {
     return dayOfWeekText(LocalDate.now().minusDays(1));
   }
 
-  @Tool(description = "Get the previous month by text")
+  @Tool(description = "Get the previous month name by text")
   public String previousMonthText() {
     return monthText(LocalDate.now().minusMonths(1));
   }
-
-  // ============================================================
-  // 4. DIFFERENCE BETWEEN DATES — as text
-  // ============================================================
 
   @Tool(description = "Get the previous year by text")
   public String previousYearText() {
@@ -131,10 +115,6 @@ public class DateTimeTools {
     long years = Math.abs(ChronoUnit.YEARS.between(start, end));
     return years + " " + pluralize(years, "year");
   }
-
-  // ============================================================
-  // 5. ADDITIONAL FUNCTIONALITY
-  // ============================================================
 
   @Tool(description = "The complete difference is in the form of text: \"X year Y month Z days\"."
       + " Always returns a positive result (modulo)")

@@ -1,11 +1,39 @@
 services:
-  server:
+  auth:
+    image: spring-ai-auth:latest
+    build:
+      context: .
+      args:
+        DOCKER_BUILDKIT: 1
+        MODULE: auth
+    restart: "no"
+    ports:
+      - "9090:9090"
+    env_file: secret.env
+
+  client:
     image: spring-ai-client:latest
     build:
       context: .
       args:
         DOCKER_BUILDKIT: 1
+        MODULE: client
     restart: "no"
     ports:
       - "8080:8080"
     env_file: secret.env
+
+  server:
+    image: spring-ai-server:latest
+    build:
+      context: .
+      args:
+        DOCKER_BUILDKIT: 1
+        MODULE: server
+    restart: "no"
+    ports:
+      - "8081:8081"
+    env_file: secret.env
+    depends_on:
+      auth:
+        condition: service_started

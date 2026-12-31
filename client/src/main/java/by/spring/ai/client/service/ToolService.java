@@ -10,7 +10,7 @@ import org.springframework.stereotype.Service;
 
 import by.spring.ai.client.advisor.AvailableToolsLoggingAdvisor;
 import by.spring.ai.client.advisor.TokenCounterAdvisor;
-import by.spring.ai.client.aspect.ToolLog;
+import by.spring.ai.client.aspect.RequestLog;
 import by.spring.ai.client.controller.request.ToolRq;
 import by.spring.ai.client.controller.response.ToolRs;
 import by.spring.ai.client.tool.DateTimeTools;
@@ -34,7 +34,7 @@ public class ToolService {
   /**
    * Has memory
    */
-  @ToolLog
+  @RequestLog
   public ToolRs dateTools(ToolRq rq) {
     // TODO: Rework with Spring Security
     var sessionId = UUID.randomUUID().toString();
@@ -51,7 +51,7 @@ public class ToolService {
   /**
    * Has no memory
    */
-  @ToolLog
+  @RequestLog
   public ToolRs weatherTools(ToolRq rq) {
     // TODO: Rework with Spring Security
     var sessionId = UUID.randomUUID().toString();
